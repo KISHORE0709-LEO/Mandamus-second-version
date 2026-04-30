@@ -235,7 +235,7 @@ sequenceDiagram
     SS->>J: Forward Request
     J->>SS: Approve [ADMIT]
     SS->>P: Send SDP Offer/Answer (WebRTC)
-    P<-->>J: Secure E2EE WebRTC Media Stream Established
+    Note over P,J: Secure E2EE WebRTC Media Stream Established
 ```
 
 ---
