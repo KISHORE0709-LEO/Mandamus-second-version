@@ -56,7 +56,9 @@ flowchart LR
     C --> D[Identify Parties]
     C --> E[Extract Key Facts]
     C --> F[Formulate Legal Questions]
-    D & E & F --> G[1-Page Smart Case Brief]
+    D --> G[1-Page Smart Case Brief]
+    E --> G
+    F --> G
 ```
 
 ### 2. 🔍 Intelligent Precedent Finder
@@ -114,8 +116,10 @@ flowchart LR
     A[NJDG Database Sync] --> B{Readiness Logic Engine}
     B -->|Check 1| C[Are Documents Filed?]
     B -->|Check 2| D[Are Parties Notified?]
-    C & D -->|All YES| E[Schedule & Issue Meet Code]
-    C & D -->|Missing Info| F[Flag as NOT READY]
+    C --> E{All Conditions Met?}
+    D --> E
+    E -->|YES| F[Schedule & Issue Meet Code]
+    E -->|NO| G[Flag as NOT READY]
 ```
 
 ### 5. 🎥 Secure Virtual Hearing & Biometric Verification
@@ -133,8 +137,9 @@ Since the advent of virtual courts, identity spoofing, unauthorized access, and 
 flowchart TD
     A[Participant Clicks Join] --> B[Facial Recognition Check]
     A --> C[Voice Biometric Check]
-    B & C -->|Verification Pass| D[Judicial Lobby]
-    D -->|Judge [ADMIT] Action| E[E2EE WebRTC Secure Session]
+    B -->|Verification Pass| D[Judicial Lobby]
+    C -->|Verification Pass| D
+    D -->|Judge ADMIT Action| E[E2EE WebRTC Secure Session]
     E --> F[(Delta Lake Immutable Logging)]
 ```
 
