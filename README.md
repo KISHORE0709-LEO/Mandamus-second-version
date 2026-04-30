@@ -18,6 +18,22 @@ Welcome to **Mandamus**, an advanced, AI-driven judicial platform designed to st
 
 ---
 
+## 🛑 The Crisis: Judicial Overload & Pendency
+
+Before Mandamus, the legal system has been buckling under its own weight. 
+
+**The Staggering Statistics:**
+* Currently, there are over **50 Million pending cases** in the Indian judiciary system alone.
+* Over **70% of prisoners** are undertrials, awaiting their day in court while evidence degrades.
+* On average, a standard civil or criminal case can take anywhere from **5 to 15 years** to reach a final resolution.
+
+**A Real-World Example:**
+Consider a standard property dispute. The initial FIR and witness statements run up to 200 pages. The judge must spend weeks manually reading the raw, unstructured documents. When the first hearing is finally scheduled, it is abruptly adjourned because the defense failed to file a crucial reply—a fact no one noticed until the day of the hearing. Six months later, during trial, lawyers and clerks spend hours manually hunting through physical books and legacy portals for past precedents. Finally, drafting the 50-page judgement takes the judge another two months of manual synthesis.
+
+This analog, fragmented workflow is unsustainable. **That is why we built Mandamus.**
+
+---
+
 ## 🚀 The Five Core Systems
 
 Mandamus is built upon five foundational pillars, each addressing a critical bottleneck in the traditional judicial system.
@@ -28,31 +44,63 @@ Mandamus is built upon five foundational pillars, each addressing a critical bot
 * Ingests 500+ pages of case documents.
 * Utilizes advanced **OCR + BART/Pegasus NLP models** to extract key facts.
 * Condenses the entire docket into a clean, 1-page structured brief in under 60 seconds.
-* Automatically highlights involved parties, key facts, and critical legal questions.
+
+```mermaid
+flowchart LR
+    A[Raw 500-Page PDF] --> B[OCR & Text Chunking]
+    B --> C{BART / Pegasus NLP}
+    C --> D[Identify Parties]
+    C --> E[Extract Key Facts]
+    C --> F[Formulate Legal Questions]
+    D & E & F --> G[1-Page Smart Case Brief]
+```
 
 ### 2. 🔍 Intelligent Precedent Finder
 **The Problem:** Finding relevant past judgements across lakhs of cases is tedious and prone to missing crucial precedents.
 **The Solution:**
 * Powered by **Sentence Transformers** for semantic vector search.
-* Scans through lakhs of Indian judgements to surface the top 5 most relevant past cases in under 15 seconds.
-* Provides similarity scores and outcome summaries (e.g., Convicted, Acquitted).
+* Scans through lakhs of judgements to surface the top 5 most relevant past cases in seconds.
 * Allows contextual and semantic queries rather than rigid keyword searches.
 
+```mermaid
+flowchart LR
+    A[Case Summary / Query] --> B[Generate Text Embeddings]
+    B --> C[(Precedent Vector DB)]
+    C -->|Cosine Similarity Search| D[Ranked Legal Precedents]
+    D --> E[Highlight Similarity Score & Outcome]
+```
+
 ### 3. 🖋️ Judgement Draft Generator
-**The Problem:** Drafting judgements requires synthesizing facts, arguments, precedents, and statutes manually, leading to delays.
+**The Problem:** Drafting judgements requires synthesizing facts, arguments, precedents, and statutes manually, leading to massive delays.
 **The Solution:**
 * Uses an advanced **RAG (Retrieval-Augmented Generation) pipeline**.
-* Automatically combines the generated case summary, retrieved precedents, and relevant IPC/CrPC sections.
+* Automatically combines the case summary, retrieved precedents, and relevant IPC/CrPC sections.
 * Structures the draft into standard legal formats: Facts &rarr; Arguments &rarr; Legal Analysis &rarr; Order.
-* Reduces drafting time by 80%, while ensuring every AI reasoning step remains visible and auditable for the judge's final review.
+
+```mermaid
+flowchart TD
+    A[Summarised Facts] --> D{RAG Generative Engine}
+    B[Retrieved Precedents] --> D
+    C[IPC / CrPC Statutes] --> D
+    D --> E[Structured Draft Generation]
+    E --> F[Judge Review & Forensic Diff Audit]
+```
 
 ### 4. 📅 Smart Hearing Scheduler
 **The Problem:** Unnecessary adjournments happen because cases are scheduled before documents are fully filed or parties are notified.
 **The Solution:**
 * Analyzes case readiness by syncing with **NJDG (National Judicial Data Grid)** data.
-* Automatically checks for document completeness, party notifications, and pending advocate confirmations.
-* Only schedules hearings when a case is 100% ready.
-* Eliminates scheduling conflicts and minimizes courtroom downtime.
+* Automatically checks for document completeness and pending advocate confirmations.
+* Only schedules hearings when a case is **100% ready**, eliminating conflicts.
+
+```mermaid
+flowchart LR
+    A[NJDG Database Sync] --> B{Readiness Logic Engine}
+    B -->|Check 1| C[Are Documents Filed?]
+    B -->|Check 2| D[Are Parties Notified?]
+    C & D -->|All YES| E[Schedule & Issue Meet Code]
+    C & D -->|Missing Info| F[Flag as NOT READY]
+```
 
 ### 5. 🎥 Secure Virtual Hearing & Biometric Verification
 **The Problem:** Virtual hearings are prone to unauthorized access, spoofing, and lack the gravitas of a physical courtroom.
@@ -60,13 +108,21 @@ Mandamus is built upon five foundational pillars, each addressing a critical bot
 * A bespoke virtual courtroom built with **WebRTC** for secure, low-latency video transmission.
 * Mandates **facial recognition and voice biometric verification** before entry.
 * Includes AI liveness detection to prevent spoofing and impersonation.
-* All session logs and events are immutably stored in a **Delta Lake**.
+
+```mermaid
+flowchart TD
+    A[Participant Clicks Join] --> B[Facial Recognition Check]
+    A --> C[Voice Biometric Check]
+    B & C -->|Verification Pass| D[Judicial Lobby]
+    D -->|Judge [ADMIT] Action| E[E2EE WebRTC Secure Session]
+    E --> F[(Delta Lake Immutable Logging)]
+```
 
 ---
 
 ## 🗺️ System Architecture
 
-The following diagram illustrates how the frontend, intelligence layer, and real-time signaling components interact within the Mandamus ecosystem.
+The following diagram illustrates how the frontend, intelligence layer, and real-time signaling components interact within the overarching Mandamus ecosystem.
 
 ```mermaid
 graph TD
