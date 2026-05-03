@@ -52,16 +52,19 @@
 
 /* Navbar */
 .pd-navbar {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
   z-index: 10;
-  height: 80px;
-  padding: 0 40px;
+  height: 100px;
+  padding: 0 5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(10px);
+  border-bottom: none;
+  background: transparent;
+  backdrop-filter: none;
 }
 
 .pd-logo {
@@ -72,14 +75,14 @@
 }
 
 .pd-logo img {
-  height: 32px;
+  height: 40px;
 }
 
 .pd-logo span {
-  font-size: 1.2rem;
+  font-size: 28px;
   font-weight: 800;
-  letter-spacing: 2px;
-  color: var(--primary-red, #ff3b30);
+  letter-spacing: 1px;
+  color: #fff;
 }
 
 .pd-nav-right {
@@ -92,47 +95,55 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.05);
+  padding: 8px 16px;
+  background: transparent;
   border-radius: 100px;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .pd-user-name {
-  font-size: 0.9rem;
+  font-size: 16px;
   font-weight: 500;
-  color: #ccc;
+  color: #fff;
 }
 
 .pd-avatar {
-  width: 28px;
-  height: 28px;
-  background: #333;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #fff;
 }
 
 .pd-logout-btn {
-  background: none;
+  background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #888;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  color: #fff;
+  padding: 8px 20px;
+  height: auto;
+  border-radius: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.pd-logout-btn span {
+  display: inline;
 }
 
 .pd-logout-btn:hover {
-  background: var(--primary-red, #ff3b30);
-  color: #fff;
-  border-color: transparent;
-  transform: translateY(-2px);
+  background: rgba(255, 59, 59, 0.08);
+  color: #ff3b3b;
+  border-color: rgba(255, 59, 59, 0.4);
+  transform: none;
 }
 
 /* Main Content */
@@ -142,7 +153,7 @@
   flex: 1;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 80px 20px;
+  padding: 180px 20px 80px;
   width: 100%;
 }
 

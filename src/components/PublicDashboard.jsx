@@ -58,6 +58,7 @@ const PublicDashboard = () => {
           </div>
           <button className="pd-logout-btn" onClick={handleLogout} title="Sign Out">
             <LogOut size={18} />
+            <span>Logout</span>
           </button>
         </div>
       </nav>
