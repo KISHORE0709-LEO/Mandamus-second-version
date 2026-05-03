@@ -97,16 +97,6 @@ const ModernLegalAssistant = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-          <button onClick={() => setSilentMode(!silentMode)} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 20px', background: 'transparent', color: '#fff', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '24px', fontSize: '16px', fontWeight: '500', cursor: 'pointer' }}>
-            {silentMode ? <EyeOff size={18} /> : <Eye size={18} />}
-            {silentMode ? 'Silent Mode' : 'Normal Mode'}
-          </button>
-
-          <button onClick={handlePanicExit} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 20px', background: 'rgba(224, 32, 32, 0.1)', color: '#e02020', border: '1px solid rgba(224, 32, 32, 0.3)', borderRadius: '24px', fontSize: '16px', fontWeight: '500', cursor: 'pointer' }}>
-            <AlertTriangle size={18} />
-            Panic Exit
-          </button>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 16px', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '100px' }}>
             <span style={{ fontSize: '16px', fontWeight: '500', color: '#fff' }}>{user?.displayName || 'User'}</span>
             <div style={{ width: '32px', height: '32px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
@@ -266,8 +256,21 @@ const ModernLegalAssistant = () => {
               </div>
             </div>
             
-            <div style={{ padding: '12px', background: 'rgba(224, 32, 32, 0.15)', color: '#e02020', border: '2px solid rgba(224, 32, 32, 0.3)', borderRadius: '12px', textAlign: 'center', fontWeight: '800', fontSize: '14px', letterSpacing: '1px' }}>
+            <div style={{ padding: '12px', background: 'rgba(224, 32, 32, 0.15)', color: '#e02020', border: '2px solid rgba(224, 32, 32, 0.3)', borderRadius: '12px', textAlign: 'center', fontWeight: '800', fontSize: '14px', letterSpacing: '1px', marginBottom: '16px' }}>
               CASE STRENGTH: MEDIUM
+            </div>
+
+            {/* Mode Toggle and Panic Exit */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <button onClick={() => setSilentMode(!silentMode)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', background: 'rgba(255, 255, 255, 0.05)', color: '#fff', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '12px', fontSize: '15px', fontWeight: '600', cursor: 'pointer', width: '100%' }}>
+                {silentMode ? <EyeOff size={18} /> : <Eye size={18} />}
+                {silentMode ? 'Silent Mode' : 'Normal Mode'}
+              </button>
+
+              <button onClick={handlePanicExit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', background: 'rgba(224, 32, 32, 0.1)', color: '#e02020', border: '1px solid rgba(224, 32, 32, 0.3)', borderRadius: '12px', fontSize: '15px', fontWeight: '600', cursor: 'pointer', width: '100%' }}>
+                <AlertTriangle size={18} />
+                Panic Exit
+              </button>
             </div>
           </div>
 
