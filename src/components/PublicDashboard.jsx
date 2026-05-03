@@ -20,7 +20,7 @@ const PublicDashboard = () => {
       title: 'Legal Advisor',
       description: 'Get guided help, draft legal documents, and receive AI-powered counsel in plain language.',
       icon: <MessageSquare size={24} />,
-      action: () => navigate('/advisor'),
+      action: () => navigate('/modern-advisor'),
       color: 'var(--primary-red)',
       badge: 'AI ASSISTED'
     },

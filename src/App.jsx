@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ProblemStatement from './components/ProblemStatement';
@@ -19,6 +19,7 @@ import AboutPage from './pages/AboutPage';
 import VirtualHearing from './components/virtual_hearing/VirtualHearing';
 import PublicDashboard from './components/PublicDashboard';
 import LegalAdvisor from './components/LegalAdvisor';
+import ModernLegalAssistant from './components/ModernLegalAssistant';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { MandamusProvider } from './context/MandamusContext';
 import { HistoryProvider } from './context/HistoryContext';
@@ -30,6 +31,12 @@ const ProtectedRoute = ({ children }) => {
   if (!user) return <Navigate to="/login" />;
   
   return children;
+};
+
+// Direct hearing join route wrapper
+const HearingJoinPage = () => {
+  const { roomId } = useParams();
+  return <VirtualHearing initialRoomId={roomId} />;
 };
 
 const LandingPage = () => (
@@ -69,9 +76,7 @@ const Dashboard = ({ activeFeature, setActiveFeature }) => {
   };
 
   return (
-    <div className="dashboard-container" style={{ paddingTop: '100px', minHeight: '100vh', background: '#000' }}>
-      {/* hide landing orbs on dashboard */}
-      <style>{`.dynamic-bg { display: none !important; }`}</style>
+    <div className="dashboard-container" style={{ paddingTop: '100px', minHeight: '100vh', background: 'transparent' }}>
       <FeaturesNavbar onSelectFeature={setActiveFeature} activeFeature={activeFeature} />
       {renderContent()}
     </div>
@@ -108,7 +113,7 @@ function App() {
                 } />
                 <Route path="/hearing/:roomId" element={
                   <ProtectedRoute>
-                    <Dashboard activeFeature="virtual" setActiveFeature={setActiveFeature} />
+                    <HearingJoinPage />
                   </ProtectedRoute>
                 } />
                 <Route path="/public-dashboard" element={
@@ -119,6 +124,11 @@ function App() {
                 <Route path="/advisor" element={
                   <ProtectedRoute>
                     <LegalAdvisor />
+                  </ProtectedRoute>
+                } />
+                <Route path="/modern-advisor" element={
+                  <ProtectedRoute>
+                    <ModernLegalAssistant />
                   </ProtectedRoute>
                 } />
                 <Route path="*" element={<Navigate to="/" />} />
