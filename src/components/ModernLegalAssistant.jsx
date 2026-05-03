@@ -78,6 +78,24 @@ const ModernLegalAssistant = () => {
           <span style={{ fontSize: '28px', fontWeight: '800', color: '#fff', letterSpacing: '1px' }}>MANDAMUS</span>
         </div>
 
+        {/* Central Capsule Navigation */}
+        <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: '2.5rem', padding: '0 2rem', height: '64px', background: 'rgba(20, 20, 20, 0.7)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '32px', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)' }}>
+          <button 
+            onClick={() => navigate('/modern-advisor')}
+            style={{ background: 'transparent', color: '#e02020', border: 'none', fontSize: '16px', fontWeight: '500', cursor: 'pointer', transition: 'color 0.25s ease', padding: 0 }}
+          >
+            Legal Assistant
+          </button>
+          <button 
+            onClick={() => navigate('/vault')}
+            style={{ background: 'transparent', color: '#fff', border: 'none', fontSize: '16px', fontWeight: '500', cursor: 'pointer', transition: 'color 0.25s ease', padding: 0 }}
+            onMouseEnter={(e) => e.target.style.color = '#e02020'}
+            onMouseLeave={(e) => e.target.style.color = '#fff'}
+          >
+            Silent Justice
+          </button>
+        </div>
+
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <button onClick={() => setSilentMode(!silentMode)} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 20px', background: 'transparent', color: '#fff', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '24px', fontSize: '16px', fontWeight: '500', cursor: 'pointer' }}>
             {silentMode ? <EyeOff size={18} /> : <Eye size={18} />}
