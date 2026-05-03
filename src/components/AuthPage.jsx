@@ -12,10 +12,10 @@ import { useAuth } from '../context/AuthContext';
 import './AuthPage.css';
 
 const ROLES = [
-  { value: 'judge',   label: 'Judge — Host' },
-  { value: 'lawyer',  label: 'Lawyer — Participant' },
-  { value: 'custody', label: 'Custody Node — Accused (Jail / Police)' },
-  { value: 'clerk',   label: 'Clerk — Observer' },
+  { value: 'judge',   label: 'Judge' },
+  { value: 'lawyer',  label: 'Lawyer' },
+  { value: 'custody', label: 'Custody Node (Accused)' },
+  { value: 'public',  label: 'Public User' },
 ];
 
 // Fire-and-forget — never awaited, never blocks navigation
@@ -48,8 +48,8 @@ const AuthPage = () => {
     setErrors({});
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      saveUserRole(result.user.uid, formData.role || 'clerk', result.user.displayName, result.user.email);
-      setRole(formData.role || 'clerk');
+      saveUserRole(result.user.uid, formData.role || 'public', result.user.displayName, result.user.email);
+      setRole(formData.role || 'public');
       navigate('/dashboard');
     } catch (error) {
       console.error('Google Sign-In Error:', error);
