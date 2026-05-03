@@ -12,10 +12,10 @@ import { useAuth } from '../context/AuthContext';
 import './AuthPage.css';
 
 const ROLES = [
-  { value: 'judge',   label: 'Judge — Host' },
-  { value: 'lawyer',  label: 'Lawyer — Participant' },
-  { value: 'custody', label: 'Custody Node — Accused (Jail / Police)' },
-  { value: 'clerk',   label: 'Clerk — Observer' },
+  { value: 'judge',   label: 'Judge' },
+  { value: 'lawyer',  label: 'Lawyer' },
+  { value: 'custody', label: 'Custody Node (Accused)' },
+  { value: 'public',  label: 'Public User' },
 ];
 
 // Fire-and-forget — never awaited, never blocks navigation
@@ -48,9 +48,14 @@ const AuthPage = () => {
     setErrors({});
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      saveUserRole(result.user.uid, formData.role || 'clerk', result.user.displayName, result.user.email);
-      setRole(formData.role || 'clerk');
-      navigate('/dashboard');
+      const role = formData.role || 'public';
+      saveUserRole(result.user.uid, role, result.user.displayName, result.user.email);
+      setRole(role);
+      if (role === 'public') {
+        navigate('/public-dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (error) {
       console.error('Google Sign-In Error:', error);
       setErrors({ google: 'Failed to sign in with Google. Please try again.' });
@@ -81,7 +86,11 @@ const AuthPage = () => {
         saveUserRole(cred.user.uid, formData.role, cred.user.displayName, cred.user.email);
       }
       setRole(formData.role);
-      navigate('/dashboard');
+      if (formData.role === 'public') {
+        navigate('/public-dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (error) {
       console.error('Auth Error:', error);
       const errs = {};

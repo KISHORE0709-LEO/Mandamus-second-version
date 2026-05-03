@@ -17,6 +17,8 @@ import FeaturesNavbar from './components/FeaturesNavbar';
 import HowItWorksPage from './pages/HowItWorksPage';
 import AboutPage from './pages/AboutPage';
 import VirtualHearing from './components/virtual_hearing/VirtualHearing';
+import PublicDashboard from './components/PublicDashboard';
+import LegalAdvisor from './components/LegalAdvisor';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { MandamusProvider } from './context/MandamusContext';
 import { HistoryProvider } from './context/HistoryContext';
@@ -107,6 +109,16 @@ function App() {
                 <Route path="/hearing/:roomId" element={
                   <ProtectedRoute>
                     <Dashboard activeFeature="virtual" setActiveFeature={setActiveFeature} />
+                  </ProtectedRoute>
+                } />
+                <Route path="/public-dashboard" element={
+                  <ProtectedRoute>
+                    <PublicDashboard />
+                  </ProtectedRoute>
+                } />
+                <Route path="/advisor" element={
+                  <ProtectedRoute>
+                    <LegalAdvisor />
                   </ProtectedRoute>
                 } />
                 <Route path="*" element={<Navigate to="/" />} />
