@@ -19,7 +19,7 @@ const PublicDashboard = () => {
       id: 'advisor',
       title: 'Legal Advisor',
       description: 'Get guided help, draft legal documents, and receive AI-powered counsel in plain language.',
-      icon: <MessageSquare size={32} />,
+      icon: <MessageSquare size={24} />,
       action: () => navigate('/advisor'),
       color: 'var(--primary-red)',
       badge: 'AI ASSISTED'
@@ -28,7 +28,7 @@ const PublicDashboard = () => {
       id: 'vault',
       title: 'Silent Justice',
       description: 'A highly secure, anonymous space for sensitive filings. Identity protected by zero-knowledge encryption.',
-      icon: <ShieldCheck size={32} />,
+      icon: <ShieldCheck size={24} />,
       action: () => navigate('/vault'),
       color: '#ffffff',
       badge: 'SECURE VAULT',

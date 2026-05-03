@@ -153,39 +153,39 @@
   flex: 1;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 180px 20px 80px;
+  padding: 140px 20px 60px;
   width: 100%;
 }
 
 .pd-header {
   text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: 40px;
 }
 
 .pd-status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
+  gap: 6px;
+  padding: 4px 12px;
   background: rgba(255, 59, 48, 0.1);
   color: var(--primary-red, #ff3b30);
   border-radius: 100px;
-  font-size: 0.75rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 1px;
-  margin-bottom: 24px;
+  letter-spacing: 0.8px;
+  margin-bottom: 16px;
   border: 1px solid rgba(255, 59, 48, 0.2);
 }
 
 .pd-title {
-  font-size: 4rem;
+  font-size: 2.5rem;
   font-weight: 900;
-  margin-bottom: 16px;
-  letter-spacing: -2px;
+  margin-bottom: 12px;
+  letter-spacing: -1px;
 }
 
 .pd-subtitle {
-  font-size: 1.25rem;
+  font-size: 1rem;
   color: #888;
   max-width: 600px;
   margin: 0 auto;
@@ -195,16 +195,16 @@
 /* Cards */
 .pd-cards-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 24px;
 }
 
 .pd-card {
   position: relative;
   background: #111;
   border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 50px;
-  border-radius: 24px;
+  padding: 32px;
+  border-radius: 16px;
   cursor: pointer;
   transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
   display: flex;
@@ -213,43 +213,48 @@
 }
 
 .pd-card:hover {
-  transform: translateY(-10px) scale(1.02);
+  transform: translateY(-6px) scale(1.01);
   border-color: rgba(255, 255, 255, 0.1);
   background: #161616;
 }
 
 .pd-card-badge {
   position: absolute;
-  top: 30px;
-  right: 30px;
-  font-size: 0.7rem;
+  top: 20px;
+  right: 20px;
+  font-size: 0.6rem;
   font-weight: 800;
-  letter-spacing: 1.5px;
-  padding: 4px 10px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   color: #666;
 }
 
 .pd-card-icon-wrapper {
-  margin-bottom: 30px;
-  padding: 15px;
+  margin-bottom: 20px;
+  padding: 12px;
   background: rgba(255, 255, 255, 0.03);
   width: fit-content;
-  border-radius: 16px;
+  border-radius: 12px;
+}
+
+.pd-card-icon-wrapper svg {
+  width: 24px;
+  height: 24px;
 }
 
 .pd-card-body h3 {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .pd-card-body p {
   color: #888;
   line-height: 1.6;
-  margin-bottom: 40px;
-  font-size: 1.1rem;
+  margin-bottom: 24px;
+  font-size: 0.9rem;
 }
 
 .pd-card-btn {
@@ -257,14 +262,14 @@
   background: #fff;
   color: #000;
   border: none;
-  padding: 16px 24px;
-  border-radius: 12px;
+  padding: 12px 20px;
+  border-radius: 8px;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -276,10 +281,10 @@
 
 .pd-card-glow {
   position: absolute;
-  bottom: -50px;
-  right: -50px;
-  width: 150px;
-  height: 150px;
+  bottom: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
   background: radial-gradient(circle, rgba(255, 59, 48, 0.2), transparent 70%);
   opacity: 0;
   transition: opacity 0.5s ease;
@@ -299,18 +304,18 @@
 .pd-footer {
   position: relative;
   z-index: 1;
-  padding: 40px;
+  padding: 30px 40px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: #444;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .pd-footer-links {
   display: flex;
-  gap: 30px;
+  gap: 24px;
 }
 
 .pd-footer-links span {
