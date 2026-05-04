@@ -23,7 +23,7 @@ Welcome to **Mandamus**, an advanced, AI-driven judicial platform designed to st
 Before Mandamus, the legal system has been buckling under its own weight. 
 
 **The Staggering Statistics:**
-* Currently, there are over **50 Million pending cases** in the Indian judiciary system alone.
+* Currently, there are over **55 Million pending cases** in the Indian judiciary system alone.
 * Over **70% of prisoners** are undertrials, awaiting their day in court while evidence degrades.
 * On average, a standard civil or criminal case can take anywhere from **5 to 15 years** to reach a final resolution.
 
