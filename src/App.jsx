@@ -23,6 +23,8 @@ import ModernLegalAssistant from './components/ModernLegalAssistant';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { MandamusProvider } from './context/MandamusContext';
 import { HistoryProvider } from './context/HistoryContext';
+import SilentJustice from './components/SilentJustice';
+
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -131,7 +133,13 @@ function App() {
                     <ModernLegalAssistant />
                   </ProtectedRoute>
                 } />
+                <Route path="/vault" element={
+                  <ProtectedRoute>
+                    <SilentJustice />
+                  </ProtectedRoute>
+                } />
                 <Route path="*" element={<Navigate to="/" />} />
+
               </Routes>
             </div>
             
