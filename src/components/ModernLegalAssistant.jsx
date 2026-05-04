@@ -64,12 +64,8 @@ const ModernLegalAssistant = () => {
 
   return (
     <div style={{ minHeight: '100vh', height: '100vh', background: '#000', fontFamily: 'Inter, system-ui, sans-serif', position: 'relative', overflow: 'hidden' }}>
-      {/* Background */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
-        <div style={{ position: 'absolute', width: '500px', height: '500px', background: '#e02020', borderRadius: '50%', filter: 'blur(100px)', opacity: 0.15, top: '-100px', right: '-100px' }} />
-        <div style={{ position: 'absolute', width: '400px', height: '400px', background: '#444', borderRadius: '50%', filter: 'blur(100px)', opacity: 0.15, bottom: '-50px', left: '-50px' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-      </div>
+      {/* Background - Hidden for complete black aesthetic */}
+
 
       {/* Navbar */}
       <nav style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100px', background: 'transparent', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 5%' }}>

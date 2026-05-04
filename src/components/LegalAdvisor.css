@@ -9,42 +9,7 @@
 
 /* Background */
 .la-background {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.la-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.15;
-}
-
-.la-orb-1 {
-  width: 500px;
-  height: 500px;
-  background: var(--primary-red, #ff3b30);
-  top: -100px;
-  right: -100px;
-}
-
-.la-orb-2 {
-  width: 400px;
-  height: 400px;
-  background: #444;
-  bottom: -50px;
-  left: -50px;
-}
-
-.la-grid {
-  position: absolute;
-  inset: 0;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 40px 40px;
+  display: none;
 }
 
 /* Navbar */

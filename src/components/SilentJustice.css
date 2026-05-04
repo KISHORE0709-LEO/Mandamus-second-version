@@ -10,43 +10,7 @@
 }
 
 .sj-background {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.sj-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.12;
-}
-
-.sj-orb-1 {
-  width: 600px;
-  height: 600px;
-  background: #d62828;
-  top: -150px;
-  right: -150px;
-}
-
-.sj-orb-2 {
-  width: 500px;
-  height: 500px;
-  background: #1a1a1a;
-  bottom: -100px;
-  left: -100px;
-}
-
-.sj-grid {
-  position: absolute;
-  inset: 0;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(circle at center, black, transparent 90%);
+  display: none;
 }
 
 .sj-navbar {
