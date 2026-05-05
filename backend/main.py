@@ -163,57 +163,65 @@ def summarise_with_bedrock(documents: List[dict]) -> dict:
             text = text[:20000] + "\n...[truncated]...\n" + text[-10000:]
         combined_text += f"\n--- DOCUMENT: {doc['filename']} ---\n{text}\n"
 
-    prompt = f"""You are a senior Indian legal analyst AI. Carefully read the case portfolio below consisting of multiple documents and return ONLY a single valid JSON object. No markdown. No backticks. No explanation. 
+    prompt = f"""You are a senior Indian legal analyst AI. Carefully read the case portfolio below. 
+    
+    CRITICAL INSTRUCTIONS:
+    - The documents may be digital, scanned, or HANDWRITTEN.
+    - The documents may be in English or any Indian regional language (Hindi, Marathi, Gujarati, etc.).
+    - You must accurately TRANSLATE and interpret all non-English content into the structured English JSON format below.
+    - Maintain legal precision. If a term like 'Pratham Khabari Ahwal' appears, recognize it as 'FIR'.
 
-STRICT FIELD REQUIREMENTS — analyze the entire case based on all provided documents:
+    Return ONLY a single valid JSON object. No markdown. No backticks. No explanation. 
 
-1. is_consistent_case: boolean. Set to true ONLY if all provided documents belong to the EXACT SAME case.
-2. case_id: exact case number (e.g. "W.P.(Crl.) 167/2012")
-3. court_name: full court name
-4. petitioner: full name of petitioner/appellant
-5. petitioner_counsel: advocate name
-6. respondent: full name of respondent
-7. respondent_counsel: respondent's advocate
-8. filing_date: date of filing in DD-MMM-YYYY format
-9. pending_duration: calculate from filing_date to today
-10. plain_summary: 3-4 sentences in simple English for a layperson.
-11. key_facts: [LAWYER MODE] Array of 5-8 strictly procedural and factual statements. Use legal terminology where appropriate (e.g., "Impugned order", "Section 482 quashing").
-12. ipc_sections: array of objects {{"section", "description"}}. Include every law cited.
-13. core_legal_questions: [LAWYER MODE] Array of 3-5 technical legal issues (e.g., "Maintainability of the petition").
-14. evidence: array of objects {{"name", "type"}}. List all evidence items mentioned in any file.
-15. case_type: e.g., "CRIMINAL_PETITION", "CIVIL_APPEAL"
-16. is_undertrial: boolean
-17. confidence_score: 0-100
-18. argument_strength: {{"petitioner": 0-100, "respondent": 0-100}}
-19. procedural_path: array of milestone objects {{"date", "event"}}.
-20. case_outcome_analysis: {{"title", "probability_score", "favours", "description", "key_insight"}}
+    STRICT FIELD REQUIREMENTS — analyze the entire case based on all provided documents:
 
-21. document_inventory: array of objects {{"filename", "label", "summary"}}. Label should be one of: FIR, Charge Sheet, Evidence Document, Legal Notice, Court Order, Petition, Miscellaneous.
+    1. is_consistent_case: boolean. Set to true ONLY if all provided documents belong to the EXACT SAME case.
+    2. case_id: exact case number (e.g. "W.P.(Crl.) 167/2012")
+    3. court_name: full court name
+    4. petitioner: full name of petitioner/appellant
+    5. petitioner_counsel: advocate name
+    6. respondent: full name of respondent
+    7. respondent_counsel: respondent's advocate
+    8. filing_date: date of filing in DD-MMM-YYYY format
+    9. pending_duration: calculate from filing_date to today
+    10. plain_summary: 3-4 sentences in simple English for a layperson.
+    11. key_facts: [LAWYER MODE] Array of 5-8 strictly procedural and factual statements. Use legal terminology where appropriate (e.g., "Impugned order", "Section 482 quashing").
+    12. ipc_sections: array of objects {{"section", "description"}}. Include every law cited.
+    13. core_legal_questions: [LAWYER MODE] Array of 3-5 technical legal issues (e.g., "Maintainability of the petition").
+    14. evidence: array of objects {{"name", "type"}}. List all evidence items mentioned in any file.
+    15. case_type: e.g., "CRIMINAL_PETITION", "CIVIL_APPEAL"
+    16. is_undertrial: boolean
+    17. confidence_score: 0-100
+    18. argument_strength: {{"petitioner": 0-100, "respondent": 0-100}}
+    19. procedural_path: array of milestone objects {{"date", "event"}}.
+    20. case_outcome_analysis: {{"title", "probability_score", "favours", "description", "key_insight"}}
 
-22. evidence_analysis: 
-    - strength_score: 0-100
-    - status_flags: array of strings
-    - warning_alerts: array of strings
-    - categorized_list: array of objects {{"item", "category", "strength", "notes"}}
+    21. document_inventory: array of objects {{"filename", "label", "summary"}}. Label should be one of: FIR, Charge Sheet, Evidence Document, Legal Notice, Court Order, Petition, Miscellaneous.
 
-23. adr_analysis:
-    - recommendation: "ADR RECOMMENDED" or "NOT SUITABLE FOR ADR"
-    - reasoning: 2 sentences explaining why.
-    - category: one of "Cheque Bounce", "Family Dispute", "Landlord-Tenant", "Minor Civil Dispute", "Commercial Dispute", "Not Applicable".
+    22. evidence_analysis: 
+        - strength_score: 0-100
+        - status_flags: array of strings
+        - warning_alerts: array of strings
+        - categorized_list: array of objects {{"item", "category", "strength", "notes"}}
 
-24. student_mode: 
-    - key_facts: [narrative_only] Array of 3-5 sentences. STRIP ALL LEGALESE. Tell it like a story (e.g., "A dispute arose over a property inherited from a grandfather..."). Focus on the 'Conflict'.
-    - legal_questions: [fundamental_rights] Array of 2 simple questions. Focus on "Is it fair?" or "What is the basic rule?".
-    - outcome_explanation: [quick_verdict] A single, punchy 2-sentence summary of the final decision and why it's fair.
+    23. adr_analysis:
+        - recommendation: "ADR RECOMMENDED" or "NOT SUITABLE FOR ADR"
+        - reasoning: 2 sentences explaining why.
+        - category: one of "Cheque Bounce", "Family Dispute", "Landlord-Tenant", "Minor Civil Dispute", "Commercial Dispute", "Not Applicable".
 
-CRITICAL DIFFERENTIATION:
-- LAWYER DATA: Must include specific sections (e.g. "Section 482 CrPC"), procedural history ("Order dated 15.03.2019"), and formal names.
-- STUDENT DATA: Must be readable by a 12-year-old. Use words like "Decision", "Fight", "Result" instead of "Judgment", "Litigation", "Outcome".
+    24. student_mode: 
+        - key_facts: [narrative_only] Array of 3-5 sentences. STRIP ALL LEGALESE. Tell it like a story.
+        - legal_questions: [fundamental_rights] Array of 2 simple questions.
+        - outcome_explanation: [quick_verdict] A single, punchy 2-sentence summary.
 
-CRITICAL: If is_consistent_case is false (e.g. documents for 'Shreya Singhal' mixed with 'Puttaswamy'), set all other fields to null and set "error_message" to: "Multiple different case files detected. Please upload documents for only one case at once (e.g., FIR, Evidence, and Charge Sheet for the same case ID)."
+    CRITICAL DIFFERENTIATION:
+    - LAWYER DATA: Must include specific sections, procedural history, and formal names.
+    - STUDENT DATA: Must be readable by a 12-year-old. Use words like "Decision", "Fight", "Result".
 
-CASE PORTFOLIO:
-{combined_text}"""
+    CRITICAL: If is_consistent_case is false, set all other fields to null and set "error_message" to: "Multiple different case files detected."
+
+    CASE PORTFOLIO:
+    {combined_text}"""
 
     try:
         response = bedrock.converse(
@@ -374,10 +382,25 @@ async def summarise_document(files: List[UploadFile] = File(...)):
                 if filename.lower().endswith('.pdf'):
                     extracted_text, extraction_method = await asyncio.to_thread(extract_text_from_bytes, file_bytes)
                     if extraction_method == "needs_textract":
-                        # For batch, we'll skip Textract if it fails pymupdf for now to save time, 
-                        # or we could implement it. But let's assume digital for now.
-                        logger.warning(f"File {filename} needs Textract, skipping for now in batch.")
-                        continue
+                        # ACTIVATED: Scanned/Handwritten PDF processing via AWS Textract
+                        yield json.dumps({"processing_status": "ocr_running", "filename": filename}) + "\n"
+                        
+                        # 1. Upload to S3 temporary bucket
+                        s3_client = get_s3_client()
+                        bucket_name = "mandamus-cases"
+                        s3_key = f"ocr_temp/{uuid.uuid4()}_{filename}"
+                        
+                        await asyncio.to_thread(
+                            s3_client.put_object,
+                            Bucket=bucket_name,
+                            Key=s3_key,
+                            Body=file_bytes,
+                            ContentType="application/pdf"
+                        )
+                        
+                        # 2. Trigger Textract
+                        extracted_text, extraction_method = await asyncio.to_thread(extract_text_via_textract, s3_key)
+                        logger.info(f"Successfully processed scanned/handwritten file {filename} via Textract.")
                 elif filename.lower().endswith('.docx'):
                     extracted_text = await asyncio.to_thread(extract_text_from_docx, file_bytes)
                     extraction_method = "python-docx"
@@ -774,6 +797,85 @@ async def get_readiness(request: ReadinessRequest):
         "prerequisites_met": prereqs
     }
 
+class TranslationRequest(BaseModel):
+    data: dict
+    target_language: str
+
+@app.post("/translate/report")
+async def translate_report(request: TranslationRequest):
+    """
+    Translates an entire structured legal report into a target language
+    while maintaining JSON structure and legal terminology.
+    """
+    try:
+        bedrock = get_bedrock_client()
+        
+        # Support both backend-style (snake_case) and frontend-style (camelCase) keys
+        fields_to_translate = {
+            "plain_summary": request.data.get("plainSummary") or request.data.get("plain_summary"),
+            "key_facts": request.data.get("facts") or request.data.get("key_facts"),
+            "core_legal_questions": request.data.get("legalQuestions") or request.data.get("core_legal_questions"),
+            "student_mode": request.data.get("studentMode") or request.data.get("student_mode"),
+            "case_outcome_analysis": request.data.get("caseOutcomeAnalysis") or request.data.get("case_outcome_analysis"),
+            "adr_analysis": request.data.get("adrAnalysis") or request.data.get("adr_analysis"),
+            "ipc_sections": request.data.get("ipcSections") or request.data.get("ipc_sections")
+        }
+
+        # Filter out None values to save tokens
+        fields_to_translate = {k: v for k, v in fields_to_translate.items() if v is not None}
+
+        prompt = f"""You are a professional legal translator. Translate the following structured Indian legal data into {request.target_language}.
+        
+        DATA:
+        {json.dumps(fields_to_translate, indent=2)}
+        
+        INSTRUCTIONS:
+        - Return ONLY a valid JSON object with the exact same keys.
+        - Use formal and respectful legal terminology appropriate for {request.target_language} in an Indian court.
+        - Maintain exact meaning. Do not summarize further, just translate.
+        - For IPC/CrPC sections, keep the section numbers in English but translate the descriptions.
+        - No markdown. No backticks. No explanation."""
+
+        response = bedrock.converse(
+            modelId="us.amazon.nova-pro-v1:0",
+            messages=[{"role": "user", "content": [{"text": prompt}]}],
+            inferenceConfig={"maxTokens": 4000, "temperature": 0.0}
+        )
+        
+        raw_text = response['output']['message']['content'][0]['text'].strip()
+        if "```json" in raw_text:
+            raw_text = raw_text.split("```json")[1].split("```")[0].strip()
+        elif "```" in raw_text:
+            raw_text = raw_text.split("```")[1].split("```")[0].strip()
+            
+        translated_fields = json.loads(raw_text)
+        
+        # Merge translated fields back into original data, respecting original key names
+        final_data = request.data.copy()
+        
+        key_map = {
+            "plain_summary": ["plainSummary", "plain_summary"],
+            "key_facts": ["facts", "key_facts"],
+            "core_legal_questions": ["legalQuestions", "core_legal_questions"],
+            "student_mode": ["studentMode", "student_mode"],
+            "case_outcome_analysis": ["caseOutcomeAnalysis", "case_outcome_analysis"],
+            "adr_analysis": ["adrAnalysis", "adr_analysis"],
+            "ipc_sections": ["ipcSections", "ipc_sections"]
+        }
+
+        for internal_key, translated_val in translated_fields.items():
+            possible_keys = key_map.get(internal_key, [internal_key])
+            for k in possible_keys:
+                if k in final_data:
+                    final_data[k] = translated_val
+        
+        final_data["current_language"] = request.target_language
+        return final_data
+
+    except Exception as e:
+        logger.error(f"Translation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 class SlotRequest(BaseModel):
     case_id: str
     case_type: str
@@ -992,6 +1094,156 @@ Return only valid JSON object."""
     except Exception as e:
         logger.error(f"Adjournment request error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
+
+# --- SILENT JUSTICE SYSTEM ---
+SILENT_JUSTICE_DB_FILE = "silent_justice_db.json"
+silent_justice_db = []
+
+def _load_silent_justice_db():
+    global silent_justice_db
+    if os.path.exists(SILENT_JUSTICE_DB_FILE):
+        try:
+            with open(SILENT_JUSTICE_DB_FILE, "r") as f:
+                silent_justice_db = json.load(f)
+        except Exception as e:
+            logger.error(f"Could not load silent justice DB: {e}")
+
+def _save_silent_justice_db():
+    try:
+        with open(SILENT_JUSTICE_DB_FILE, "w") as f:
+            json.dump(silent_justice_db, f, indent=2)
+    except Exception as e:
+        logger.error(f"Could not save silent justice DB: {e}")
+
+_load_silent_justice_db()
+
+class SilentJusticeEvalRequest(BaseModel):
+    description: str
+    location: str
+    evidence_list: List[str]
+
+@app.post("/silent-justice/evaluate")
+async def evaluate_silent_justice(request: SilentJusticeEvalRequest):
+    try:
+        bedrock = get_bedrock_client()
+        prompt = f"""You are a sensitive legal AI evaluating a victim's report.
+Report Description: {request.description}
+Location: {request.location}
+Evidence Files Provided: {", ".join(request.evidence_list) if request.evidence_list else "None"}
+
+Evaluate this case and return ONLY a valid JSON object with the following keys:
+- "case_category": string (e.g., "Financial Fraud", "Harassment", "Domestic Violence", "Cybercrime")
+- "extracted_dates": array of strings (list any dates or timeframes mentioned in the description)
+- "people_involved": array of strings (list any roles or names mentioned, e.g. ["Landlord", "John"])
+- "severity_level": string (e.g., "Low", "Medium", "High", "Critical")
+- "evidence_feedback": string (Is the evidence readable? Relevant? Suggest what else to add, e.g. "⚠️ Add transaction proof" or "✅ Strong evidence")
+- "support_options": array of objects, each containing:
+    - "name": string (e.g., "Local SHE Team", "Women Helpline 181", "Legal Services Authority")
+    - "type": string (e.g., "Police", "NGO", "Helpline")
+    - "contact_action": string (e.g., "Call", "Visit", "Contact")
+    - "contact_value": string (e.g., "100", "181", "Local Office")
+(Note: generate 2-3 appropriate mock verified support options based on the case category and the user's location)
+"""
+
+        response = bedrock.converse(
+            modelId="us.amazon.nova-pro-v1:0",
+            messages=[{"role": "user", "content": [{"text": prompt}]}],
+            inferenceConfig={"maxTokens": 500, "temperature": 0.2}
+        )
+        
+        raw_text = response['output']['message']['content'][0]['text'].strip()
+        if "```json" in raw_text:
+            raw_text = raw_text.split("```json")[1].split("```")[0].strip()
+        elif "```" in raw_text:
+            raw_text = raw_text.split("```")[1].split("```")[0].strip()
+            
+        data = json.loads(raw_text)
+        return data
+
+    except Exception as e:
+        logger.error(f"Evaluation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class SilentJusticeReport(BaseModel):
+    name: Optional[str] = None
+    contact: Optional[str] = None
+    location: str
+    description: str
+    contactMethod: str
+    contactTime: str
+    onlySafeContact: bool
+    isAnonymous: bool
+
+@app.post("/silent-justice/report")
+async def create_silent_justice_report(report: SilentJusticeReport):
+    case_id = f"SJ-{uuid.uuid4().hex[:8].upper()}"
+    case_data = report.dict()
+    case_data.update({
+        "case_id": case_id,
+        "status": "Submitted",
+        "date": datetime.now().isoformat(),
+        "files": []
+    })
+    silent_justice_db.append(case_data)
+    _save_silent_justice_db()
+    return {"status": "success", "case_id": case_id}
+
+@app.post("/silent-justice/evidence/{case_id}")
+async def upload_sj_evidence(case_id: str, file: UploadFile = File(...)):
+    # Check if case exists
+    case = next((c for c in silent_justice_db if c["case_id"] == case_id), None)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    s3_client = get_s3_client()
+    bucket_name = "mandamus-cases"
+    
+    unique_filename = f"sj_{uuid.uuid4()}_{file.filename}"
+    s3_key = f"silent_justice/{case_id}/{unique_filename}"
+    
+    try:
+        s3_client.upload_fileobj(
+            file.file,
+            bucket_name,
+            s3_key,
+            ExtraArgs={"ContentType": file.content_type or "application/octet-stream"}
+        )
+    except Exception as e:
+        logger.error(f"S3 Upload failed for SJ evidence: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"S3 Upload failed: {str(e)}")
+        
+    file_info = {
+        "filename": file.filename,
+        "s3_key": s3_key,
+        "upload_timestamp": datetime.now(timezone.utc).isoformat()
+    }
+    case["files"].append(file_info)
+    _save_silent_justice_db()
+    
+    return {"status": "success", "file": file_info}
+
+@app.get("/silent-justice/track/{case_id}")
+async def track_sj_case(case_id: str):
+    case = next((c for c in silent_justice_db if c["case_id"] == case_id), None)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    return {"status": "success", "case": case}
+
+@app.get("/silent-justice/authority/cases")
+async def get_sj_cases():
+    return {"status": "success", "cases": silent_justice_db}
+
+class SilentJusticeUpdate(BaseModel):
+    status: str
+
+@app.patch("/silent-justice/authority/cases/{case_id}")
+async def update_sj_case(case_id: str, update: SilentJusticeUpdate):
+    case = next((c for c in silent_justice_db if c["case_id"] == case_id), None)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    case["status"] = update.status
+    _save_silent_justice_db()
+    return {"status": "success", "case": case}
 
 if __name__ == "__main__":
     import uvicorn

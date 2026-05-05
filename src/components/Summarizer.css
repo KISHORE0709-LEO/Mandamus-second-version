@@ -44,7 +44,7 @@
 }
 .sr-drop {
   border: 1px dashed rgba(224, 32, 32, 0.6);
-  background: #050505;
+  background: #010101;
   height: 170px;
   display: flex;
   flex-direction: column;
@@ -62,13 +62,14 @@
 .sr-drop-icon { opacity: 0.5; width: 36px; height: 36px; }
 .sr-ingest-col { display: flex; flex-direction: column; gap: 10px; }
 .sr-metric {
-  background: #080808;
-  border: 1px solid #e02020;
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.3);
   padding: 16px 18px;
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-shadow: 0 0 20px rgba(224, 32, 32, 0.15);
 }
 .sr-metric-lbl { font-size: 0.6rem; font-weight: 700; color: #555; letter-spacing: 0.08em; }
 .sr-metric-val { font-size: 1.8rem; font-weight: 700; color: #e02020; line-height: 1; }
@@ -93,13 +94,14 @@
   min-height: 50vh;
 }
 .sr-process-card {
-  background: #080808;
-  border: 1px solid #e02020;
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.3);
   padding: 40px;
   width: 100%;
   max-width: 580px;
   position: relative;
   overflow: hidden;
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.6), 0 0 15px rgba(224, 32, 32, 0.05);
 }
 .sr-scanline {
   position: absolute;
@@ -181,12 +183,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #080808;
-  border: 1px solid #1e1e1e;
-  border-left: 3px solid #e02020;
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.3);
+  border-left: 5px solid #e02020;
   padding: 12px 18px;
   margin-bottom: 24px;
   gap: 16px;
+  box-shadow: 0 4px 25px rgba(224, 32, 32, 0.1);
 }
 .sr-hitl-status { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .sr-hitl-badge {
@@ -223,7 +226,7 @@
 /* ─── SIDEBAR ─── */
 .sr-sidebar { display: flex; flex-direction: column; gap: 14px; }
 .sr-sidebar-top { display: flex; justify-content: space-between; align-items: center; }
-.sr-tabs { display: flex; background: #0a0a0a; border: 1px solid #1e1e1e; }
+.sr-tabs { display: flex; background: #010101; border: 1px solid #111; }
 .sr-tab { padding: 7px 14px; font-size: 0.6rem; font-weight: 700; color: #555; cursor: pointer; letter-spacing: 0.05em; }
 .sr-tab-active { background: #e02020; color: #fff; }
 .sr-risk-badge {
@@ -232,10 +235,15 @@
   background: rgba(255,170,0,0.07);
 }
 .sr-side-card {
-  background: #080808;
-  border: 1px solid rgba(224,32,32,0.35);
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.3);
   padding: 20px;
-  box-shadow: 0 0 8px rgba(224,32,32,0.06);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 15px rgba(224, 32, 32, 0.12);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.sr-side-card:hover {
+  border-color: #e02020;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 25px rgba(224, 32, 32, 0.2);
 }
 .sr-confidence-card { text-align: center; }
 .sr-conf-lbl { font-size: 0.6rem; font-weight: 700; color: #444; letter-spacing: 0.1em; margin-top: 12px; }
@@ -287,14 +295,15 @@
 
 /* Case header — NO red top border */
 .sr-main-header {
-  background: #080808;
-  border: 1px solid #1a1a1a;
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.3);
   padding: 20px 22px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
   margin-bottom: 16px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.6), 0 4px 20px rgba(0,0,0,0.5);
 }
 .sr-header-left { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
 .sr-header-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -343,7 +352,7 @@
 }
 .sr-header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; width: 220px; }
 .sr-action-btn {
-  background: #0d0d0d; border: 1px solid #222; color: #777;
+  background: #010101; border: 1px solid #111; color: #555;
   padding: 10px 8px; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.04em;
   display: flex; align-items: center; justify-content: center;
   width: 100%; cursor: pointer; transition: 0.2s; gap: 5px; white-space: nowrap;
@@ -358,16 +367,28 @@
 .sr-row-1 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; }
 .sr-parties-col { display: flex; flex-direction: column; gap: 12px; }
 .sr-party-card {
-  background: #080808; border: 1px solid #1a1a1a;
-  border-left: 2px solid #e02020; padding: 16px 18px;
+  background: #020202; 
+  border: 1px solid rgba(224, 32, 32, 0.3);
+  border-left: 4px solid #e02020; 
+  padding: 16px 18px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.sr-party-card:hover {
+  border-color: rgba(224, 32, 32, 0.8);
+  box-shadow: 0 0 15px rgba(224, 32, 32, 0.15);
 }
 .sr-party-lbl { font-size: 0.58rem; font-weight: 700; color: #e02020; margin-bottom: 8px; letter-spacing: 0.06em; }
 .sr-party-val { font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
 .sr-party-sub { font-size: 0.58rem; color: #555; font-weight: 600; letter-spacing: 0.03em; }
 
 .sr-outcome-card {
-  background: #080808; border: 1px solid rgba(224,32,32,0.35);
-  padding: 20px 22px; position: relative; overflow: hidden;
+  background: #020202; 
+  border: 1px solid rgba(224, 32, 32, 0.3);
+  padding: 20px 22px; 
+  position: relative; 
+  overflow: hidden;
+  box-shadow: 0 0 30px rgba(224, 32, 32, 0.15);
 }
 .sr-outcome-lbl { font-size: 0.58rem; font-weight: 700; color: #444; letter-spacing: 0.1em; margin-bottom: 16px; }
 .sr-outcome-content { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
@@ -389,7 +410,8 @@
 /* ─── ROW 2: Facts + Questions ─── */
 .sr-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .sr-facts-card, .sr-questions-card {
-  background: #080808; border: 1px solid rgba(224,32,32,0.25); padding: 20px 22px;
+  background: #020202; border: 1px solid rgba(224, 32, 32, 0.3); padding: 20px 22px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.4);
 }
 .sr-card-heading {
   font-size: 0.62rem; font-weight: 700; color: #444;
@@ -407,7 +429,12 @@
 .sr-q-italic       { font-style: italic; color: #888; }
 
 /* ─── STATUTES ─── */
-.sr-statutes-card { background: #080808; border: 1px solid rgba(224,32,32,0.25); padding: 20px 22px; }
+.sr-statutes-card { 
+  background: #020202; 
+  border: 1px solid rgba(224, 32, 32, 0.3); 
+  padding: 20px 22px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
 .sr-stat-icon {
   width: 12px; height: 12px; margin-right: 8px;
   background: repeating-linear-gradient(45deg, #e02020, #e02020 2px, transparent 2px, transparent 4px);
@@ -417,7 +444,12 @@
 .sr-stat-code { font-size: 0.62rem; font-weight: 700; color: #e02020; margin-bottom: 6px; letter-spacing: 0.04em; }
 .sr-stat-desc { font-size: 0.72rem; color: #888; line-height: 1.4; }
 
-.sr-chat-card { background: #080808; border: 1px solid rgba(224,32,32,0.25); padding: 20px 22px; }
+.sr-chat-card { 
+  background: #020202; 
+  border: 1px solid rgba(224, 32, 32, 0.15); 
+  padding: 20px 22px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
 
 
 /* ─── CTA GROUP ─── */
@@ -446,7 +478,7 @@
 .sr-edit-input:focus { outline: none; border-color: #e02020; }
 .sr-edit-case-name { font-size: 1.15rem; font-weight: 900; }
 .sr-edit-textarea {
-  width: 100%; min-height: 70px; background: #0d0d0d; border: 1px dashed #444; color: #ccc;
+  width: 100%; min-height: 70px; background: #010101; border: 1px dashed #333; color: #ccc;
   font-family: 'Inter', sans-serif; font-size: 0.8rem; padding: 8px; line-height: 1.55; resize: vertical;
 }
 .sr-edit-textarea:focus { outline: none; border-color: #e02020; }
@@ -537,11 +569,17 @@
   gap: 14px;
 }
 .sr-content-box {
-  background: #080808;
-  border: 1px solid #1a1a1a;
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.3);
   padding: 24px;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.sr-content-box:hover {
+  border-color: rgba(224, 32, 32, 0.7);
+  box-shadow: 0 0 20px rgba(224, 32, 32, 0.1);
 }
 .sr-box-title {
   font-size: 0.65rem;
@@ -588,7 +626,7 @@
   gap: 12px;
 }
 .sr-file-list {
-  background: #050505;
+  background: #010101;
   border: 1px solid #111;
   padding: 10px;
   display: flex;
@@ -736,12 +774,13 @@
   margin-bottom: 16px;
 }
 .sr-adr-yes {
-  background: rgba(0, 200, 83, 0.1);
+  background: rgba(0, 200, 83, 0.05);
   border: 1px solid #00c853;
   color: #00c853;
+  box-shadow: 0 0 10px rgba(0, 200, 83, 0.1);
 }
 .sr-adr-no {
-  background: rgba(85, 85, 85, 0.1);
+  background: rgba(85, 85, 85, 0.05);
   border: 1px solid #555;
   color: #555;
 }
@@ -771,12 +810,17 @@
   margin-top: 10px;
 }
 .sr-inventory-item {
-  background: #080808;
-  border: 1px solid #111;
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.35);
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.sr-inventory-item:hover {
+  border-color: rgba(224, 32, 32, 0.7);
+  box-shadow: 0 0 15px rgba(224, 32, 32, 0.12);
 }
 .sr-inv-header {
   display: flex;
@@ -825,8 +869,8 @@
   padding-bottom: 12px;
 }
 .sr-addon-tab {
-  background: #080808;
-  border: 1px solid #111;
+  background: #020202;
+  border: 1px solid rgba(224, 32, 32, 0.3);
   color: #555;
   padding: 8px 16px;
   font-family: 'Inter', monospace;
@@ -840,13 +884,14 @@
   transition: all 0.2s ease;
 }
 .sr-addon-tab:hover {
-  border-color: #222;
-  color: #888;
+  border-color: rgba(224, 32, 32, 0.6);
+  color: #fff;
 }
 .sr-addon-active {
   background: #111;
   border-color: #ff2a2a;
   color: #fff;
+  box-shadow: 0 0 10px rgba(255, 42, 42, 0.1);
 }
 
 /* ── ADDON CARDS ── */
@@ -857,10 +902,11 @@
   margin-bottom: 24px;
 }
 .sr-addon-card {
-  background: #050505;
-  border: 1px solid #111;
+  background: #010101;
+  border: 1px solid rgba(224, 32, 32, 0.3);
   padding: 24px;
   position: relative;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.4);
 }
 .sr-addon-header {
   display: flex;
@@ -952,3 +998,41 @@
 
 
 
+/* ─── TRANSLATION UI ─── */
+.sr-translate-group {
+  display: flex;
+  gap: 4px;
+  grid-column: span 2;
+  margin-top: 2px;
+}
+.sr-lang-select {
+  background: #0d0d0d;
+  border: 1px solid #222;
+  color: #777;
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 0 8px;
+  height: 34px;
+  cursor: pointer;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  border-radius: 0;
+}
+.sr-lang-select:hover {
+  border-color: #444;
+  color: #fff;
+}
+.sr-translate-btn {
+  flex: 1;
+  background: rgba(224, 32, 32, 0.05);
+  border-color: rgba(224, 32, 32, 0.2);
+  color: #e02020;
+}
+.sr-translate-btn:hover {
+  background: #e02020 !important;
+  color: #fff !important;
+}
+.sr-loading {
+  opacity: 0.6;
+  cursor: wait;
+}

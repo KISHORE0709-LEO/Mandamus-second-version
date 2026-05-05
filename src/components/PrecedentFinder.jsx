@@ -56,6 +56,7 @@ export default function PrecedentFinder({ onTabChange }) {
   const [allCases, setAllCases] = useState([]);
   const [graphData, setGraphData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const selected = new Set(state.selected_precedents ? state.selected_precedents.map(c => c.case_id) : []);
 
@@ -320,7 +321,7 @@ export default function PrecedentFinder({ onTabChange }) {
       {/* CASE CARDS */}
       <div className="pf-cases" style={{ position: 'relative', minHeight: '300px' }}>
         {loading && <PrecedentLoadingOverlay />}
-        {cases.map((c, idx) => (
+        {(showAll ? cases : cases.slice(0, 3)).map((c, idx) => (
           <div key={`${c.case_id}-${idx}`} className={`pf-card ${selected.has(c.case_id) ? 'pf-card-selected' : ''}`}>
             <div className="pf-card-main">
 
@@ -406,6 +407,19 @@ export default function PrecedentFinder({ onTabChange }) {
             </div>
           </div>
         ))}
+
+        {!loading && cases.length > 3 && (
+          <div style={{ textAlign: 'center', margin: '20px 0' }}>
+            <button 
+              className="pf-reanalyze" 
+              style={{ width: '100%', padding: '15px', justifyContent: 'center', border: '1px solid #e02020' }}
+              onClick={() => setShowAll(!showAll)}
+            >
+              {showAll ? 'SHOW LESS' : `VIEW ${cases.length - 3} MORE MATCHING PRECEDENTS`}
+            </button>
+          </div>
+        )}
+
         {!loading && cases.length === 0 && (
           <div style={{ textAlign: 'center', padding: '60px 20px', border: '1px solid #1a1a1a', background: '#050505', width: '100%' }}>
             <Terminal size={32} style={{ color: '#333', marginBottom: '15px' }} />
