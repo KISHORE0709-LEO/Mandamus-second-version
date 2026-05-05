@@ -208,6 +208,13 @@ export default function Summarizer({ onTabChange }) {
                 if (data.processing_status === 'failed') {
                    throw new Error(data.error);
                 } else if (data.processing_status === 'complete') {
+                   // Check for Case Consistency Error
+                   if (data.is_consistent_case === false || data.error_message) {
+                     setErrorMsg(data.error_message || "Please upload documents for one case at a time.");
+                     updateState({ summariser_status: 'idle' });
+                     return;
+                   }
+
                    const parsedData = {
                      caseName: data.case_id || 'UNKNOWN CASE',
                      caseId: data.case_id || 'UNKNOWN ID',
