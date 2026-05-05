@@ -167,40 +167,50 @@ def summarise_with_bedrock(documents: List[dict]) -> dict:
 
 STRICT FIELD REQUIREMENTS — analyze the entire case based on all provided documents:
 
-1. case_id: exact case number (e.g. "W.P.(Crl.) 167/2012")
-2. court_name: full court name
-3. petitioner: full name of petitioner/appellant
-4. petitioner_counsel: advocate name
-5. respondent: full name of respondent
-6. respondent_counsel: respondent's advocate
-7. filing_date: date of filing in DD-MMM-YYYY format
-8. pending_duration: calculate from filing_date to today
-9. plain_summary: 3-4 sentences in simple English for a layperson.
-10. key_facts: array of 5-8 factual statements from all documents combined.
-11. ipc_sections: array of objects {{"section", "description"}}. Include every law cited.
-12. core_legal_questions: array of 3-5 legal issues.
-13. evidence: array of objects {{"name", "type"}}. List all evidence items mentioned in any file.
-14. case_type: e.g., "CRIMINAL_PETITION", "CIVIL_APPEAL"
-15. is_undertrial: boolean
-16. confidence_score: 0-100
-17. argument_strength: {{petitioner: 0-100, respondent: 0-100}}
-18. procedural_path: array of milestone objects {{"date", "event"}}.
-19. case_outcome_analysis: {{title, probability_score, favours, description, key_insight}}
+1. is_consistent_case: boolean. Set to true ONLY if all provided documents belong to the EXACT SAME case.
+2. case_id: exact case number (e.g. "W.P.(Crl.) 167/2012")
+3. court_name: full court name
+4. petitioner: full name of petitioner/appellant
+5. petitioner_counsel: advocate name
+6. respondent: full name of respondent
+7. respondent_counsel: respondent's advocate
+8. filing_date: date of filing in DD-MMM-YYYY format
+9. pending_duration: calculate from filing_date to today
+10. plain_summary: 3-4 sentences in simple English for a layperson.
+11. key_facts: [LAWYER MODE] Array of 5-8 strictly procedural and factual statements. Use legal terminology where appropriate (e.g., "Impugned order", "Section 482 quashing").
+12. ipc_sections: array of objects {{"section", "description"}}. Include every law cited.
+13. core_legal_questions: [LAWYER MODE] Array of 3-5 technical legal issues (e.g., "Maintainability of the petition").
+14. evidence: array of objects {{"name", "type"}}. List all evidence items mentioned in any file.
+15. case_type: e.g., "CRIMINAL_PETITION", "CIVIL_APPEAL"
+16. is_undertrial: boolean
+17. confidence_score: 0-100
+18. argument_strength: {{"petitioner": 0-100, "respondent": 0-100}}
+19. procedural_path: array of milestone objects {{"date", "event"}}.
+20. case_outcome_analysis: {{"title", "probability_score", "favours", "description", "key_insight"}}
 
-20. document_inventory: array of objects {{"filename", "label", "summary"}}. Label should be one of: FIR, Charge Sheet, Evidence Document, Legal Notice, Court Order, Petition, Miscellaneous.
+21. document_inventory: array of objects {{"filename", "label", "summary"}}. Label should be one of: FIR, Charge Sheet, Evidence Document, Legal Notice, Court Order, Petition, Miscellaneous.
 
-21. evidence_analysis: 
-    - strength_score: 0-100 (Overall strength of the prosecution/petitioner case)
-    - status_flags: array of strings like "Primary evidence available", "Missing supporting evidence", "Multiple corroborating documents", "Weak evidence (single source)"
-    - warning_alerts: array of strings flagging potential issues like "Potential Framing Detected", "Date Discrepancy Found", "Handwriting Inconsistency Note", "Consent Doubt Flagged", "Frame-up Risk High". Only include if there is a logical reason in the text.
-    - categorized_list: array of objects {{"item", "category", "strength": "Strong/Medium/Weak", "notes"}}. 
+22. evidence_analysis: 
+    - strength_score: 0-100
+    - status_flags: array of strings
+    - warning_alerts: array of strings
+    - categorized_list: array of objects {{"item", "category", "strength", "notes"}}
 
-21. adr_analysis:
+23. adr_analysis:
     - recommendation: "ADR RECOMMENDED" or "NOT SUITABLE FOR ADR"
     - reasoning: 2 sentences explaining why.
     - category: one of "Cheque Bounce", "Family Dispute", "Landlord-Tenant", "Minor Civil Dispute", "Commercial Dispute", "Not Applicable".
 
-22. student_mode: simple versions of facts/questions/outcome.
+24. student_mode: 
+    - key_facts: [narrative_only] Array of 3-5 sentences. STRIP ALL LEGALESE. Tell it like a story (e.g., "A dispute arose over a property inherited from a grandfather..."). Focus on the 'Conflict'.
+    - legal_questions: [fundamental_rights] Array of 2 simple questions. Focus on "Is it fair?" or "What is the basic rule?".
+    - outcome_explanation: [quick_verdict] A single, punchy 2-sentence summary of the final decision and why it's fair.
+
+CRITICAL DIFFERENTIATION:
+- LAWYER DATA: Must include specific sections (e.g. "Section 482 CrPC"), procedural history ("Order dated 15.03.2019"), and formal names.
+- STUDENT DATA: Must be readable by a 12-year-old. Use words like "Decision", "Fight", "Result" instead of "Judgment", "Litigation", "Outcome".
+
+CRITICAL: If is_consistent_case is false (e.g. documents for 'Shreya Singhal' mixed with 'Puttaswamy'), set all other fields to null and set "error_message" to: "Multiple different case files detected. Please upload documents for only one case at once (e.g., FIR, Evidence, and Charge Sheet for the same case ID)."
 
 CASE PORTFOLIO:
 {combined_text}"""

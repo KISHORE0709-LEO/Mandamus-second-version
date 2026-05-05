@@ -208,6 +208,13 @@ export default function Summarizer({ onTabChange }) {
                 if (data.processing_status === 'failed') {
                    throw new Error(data.error);
                 } else if (data.processing_status === 'complete') {
+                   // Check for Case Consistency Error
+                   if (data.is_consistent_case === false || data.error_message) {
+                     setErrorMsg(data.error_message || "Please upload documents for one case at a time.");
+                     updateState({ summariser_status: 'idle' });
+                     return;
+                   }
+
                    const parsedData = {
                      caseName: data.case_id || 'UNKNOWN CASE',
                      caseId: data.case_id || 'UNKNOWN ID',
@@ -618,28 +625,28 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                 {viewMode === 'student' ? (
                   <div className="sr-row-2">
                     <div className="sr-content-box">
-                      <h3 className="sr-box-title">THE STORY (FACTS)</h3>
+                      <h3 className="sr-box-title">THE CONFLICT (STORY)</h3>
                       <div className="sr-facts-list">
                         {studentFacts.map((fact, i) => (
-                          <div className="sr-fact-item" key={i}>
+                          <div className="sr-fact-row" key={i}>
                             <div className="sr-fact-num">{String(i + 1).padStart(2, '0')}</div>
-                            <p>{fact}</p>
+                            <p className="sr-fact-txt">{fact}</p>
                           </div>
                         ))}
                       </div>
                     </div>
                     <div className="sr-content-box">
-                      <h3 className="sr-box-title">BIG QUESTIONS</h3>
+                      <h3 className="sr-box-title">BASIC QUESTIONS</h3>
                       <div className="sr-q-list">
                         {studentQuestions.map((q, i) => (
-                          <div className="sr-q-item" key={i}>
-                            <div className="sr-q-bullet" />
-                            <p>{q}</p>
+                          <div className="sr-question-row" key={i}>
+                            <div className="sr-q-icon">{String(i + 1).padStart(2, '0')}</div>
+                            <p className="sr-q-txt">{q}</p>
                           </div>
                         ))}
                       </div>
                       <div className="sr-student-outcome">
-                        <h4>What this means:</h4>
+                        <h4>CORE TAKEAWAY:</h4>
                         <p>{studentOutcome}</p>
                       </div>
                     </div>
@@ -650,7 +657,7 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                       <h3 className="sr-box-title">KEY_FACTS_EXTRACTION</h3>
                       <div className="sr-facts-list">
                         {(summaryData.facts || []).map((fact, i) => (
-                          <div className="sr-fact-item" key={i}>
+                          <div className="sr-fact-row" key={i}>
                             <div className="sr-fact-num">{String(i + 1).padStart(2, '0')}</div>
                             {editMode ? (
                               <textarea
@@ -673,8 +680,8 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                       <h3 className="sr-box-title">CORE_LEGAL_QUESTIONS</h3>
                       <div className="sr-q-list">
                         {(summaryData.legalQuestions || []).map((q, i) => (
-                          <div className="sr-q-item" key={i}>
-                            <div className="sr-q-bullet" />
+                          <div className="sr-question-row" key={i}>
+                            <div className="sr-q-icon">{String(i + 1).padStart(2, '0')}</div>
                             {editMode ? (
                               <textarea
                                 className="sr-edit-textarea"
