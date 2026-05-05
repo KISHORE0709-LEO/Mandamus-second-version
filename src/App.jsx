@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ProblemStatement from './components/ProblemStatement';
@@ -25,6 +25,22 @@ import { MandamusProvider } from './context/MandamusContext';
 import { HistoryProvider } from './context/HistoryContext';
 import SilentJustice from './components/SilentJustice';
 
+
+const GlobalBackground = () => {
+  const location = useLocation();
+  const isFeatureRoute = ['/dashboard', '/public-dashboard', '/advisor', '/modern-advisor', '/vault'].some(path => location.pathname.startsWith(path));
+  
+  if (isFeatureRoute) return null;
+  
+  return (
+    <div className="dynamic-bg" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 0 }}>
+      <div className="orb orb-1"></div>
+      <div className="orb orb-2"></div>
+      <div className="orb orb-3"></div>
+      <div className="grid-overlay"></div>
+    </div>
+  );
+};
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -78,7 +94,7 @@ const Dashboard = ({ activeFeature, setActiveFeature }) => {
   };
 
   return (
-    <div className="dashboard-container" style={{ paddingTop: '100px', minHeight: '100vh', background: 'transparent' }}>
+    <div className="dashboard-container" style={{ paddingTop: '100px', minHeight: '100vh', background: '#000' }}>
       <FeaturesNavbar onSelectFeature={setActiveFeature} activeFeature={activeFeature} />
       {renderContent()}
     </div>
@@ -94,13 +110,7 @@ function App() {
         <MandamusProvider>
         <Router>
           <div className="app-container">
-            {/* Global Fixed Background */}
-            <div className="dynamic-bg" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 0 }}>
-              <div className="orb orb-1"></div>
-              <div className="orb orb-2"></div>
-              <div className="orb orb-3"></div>
-              <div className="grid-overlay"></div>
-            </div>
+            <GlobalBackground />
 
             <div style={{ position: 'relative', zIndex: 1 }}>
               <Routes>
