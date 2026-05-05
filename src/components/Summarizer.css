@@ -395,19 +395,15 @@
   font-size: 0.62rem; font-weight: 700; color: #444;
   letter-spacing: 0.1em; display: flex; align-items: center; margin-bottom: 18px;
 }
-.sr-facts-list    { display: flex; flex-direction: column; gap: 14px; }
-.sr-fact-row      { display: flex; gap: 12px; align-items: flex-start; }
-.sr-fact-num      { font-size: 0.72rem; font-weight: 900; color: #e02020; margin-top: 2px; flex-shrink: 0; width: 22px; text-align: right; }
-.sr-fact-txt      { font-size: 0.8rem; color: #bbb; line-height: 1.55; margin: 0; flex: 1; }
-.sr-risk-point {
-  background: rgba(224,32,32,0.12); color: #e02020;
-  font-size: 0.5rem; font-weight: 700; padding: 2px 5px; margin-left: 8px;
-  border: 1px solid rgba(224,32,32,0.25); display: inline-block; vertical-align: middle;
-}
-.sr-questions-list { display: flex; flex-direction: column; gap: 14px; }
-.sr-question-row   { display: flex; gap: 12px; align-items: flex-start; }
-.sr-q-icon         { font-size: 0.72rem; font-weight: 900; color: #e02020; flex-shrink: 0; width: 22px; text-align: right; margin-top: 2px; line-height: 1.55; }
-.sr-q-txt          { font-size: 0.8rem; color: #bbb; line-height: 1.55; margin: 0; flex: 1; }
+.sr-facts-list    { display: flex; flex-direction: column; gap: 16px; }
+.sr-fact-row      { display: flex; gap: 14px; align-items: flex-start; }
+.sr-fact-num      { font-size: 0.72rem; font-weight: 900; color: #e02020; margin-top: 3px; flex-shrink: 0; width: 24px; text-align: left; }
+.sr-fact-txt      { font-size: 0.8rem; color: #bbb; line-height: 1.6; margin: 0; flex: 1; }
+
+.sr-questions-list { display: flex; flex-direction: column; gap: 16px; }
+.sr-question-row   { display: flex; gap: 14px; align-items: flex-start; }
+.sr-q-icon         { font-size: 0.72rem; font-weight: 900; color: #e02020; flex-shrink: 0; width: 24px; text-align: left; margin-top: 3px; line-height: 1.6; }
+.sr-q-txt          { font-size: 0.8rem; color: #bbb; line-height: 1.6; margin: 0; flex: 1; }
 .sr-q-italic       { font-style: italic; color: #888; }
 
 /* ─── STATUTES ─── */
@@ -540,27 +536,49 @@
   flex-direction: column;
   gap: 14px;
 }
-.sr-student-badge {
-  background: rgba(255, 170, 0, 0.08);
-  border: 1px solid rgba(255, 170, 0, 0.35);
-  color: #ffaa00;
-  font-size: 0.62rem;
+.sr-content-box {
+  background: #080808;
+  border: 1px solid #1a1a1a;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.sr-box-title {
+  font-size: 0.65rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 8px 14px;
-  display: inline-block;
+  color: #ffaa00;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  opacity: 0.8;
+}
+.sr-fact-txt, .sr-q-txt {
+  font-size: 0.82rem;
+  font-weight: 400; /* Removed excessive bold */
+  color: #ccc;
+  line-height: 1.6;
+  margin: 0;
 }
 .sr-student-outcome {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid #1a1a1a;
+  margin-top: 30px;
+  padding: 24px;
+  background: rgba(255, 170, 0, 0.04);
+  border: 1px dashed rgba(255, 170, 0, 0.2);
 }
-.sr-student-outcome-lbl {
-  font-size: 0.58rem;
+.sr-student-outcome h4 {
+  font-size: 0.65rem;
   font-weight: 700;
   color: #ffaa00;
-  letter-spacing: 0.08em;
-  margin-bottom: 4px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.sr-student-outcome p {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #ddd;
+  line-height: 1.6;
+  margin: 0;
 }
 
 /* ─── BATCH UPLOAD UI ─── */

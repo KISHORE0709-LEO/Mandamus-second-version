@@ -177,9 +177,9 @@ STRICT FIELD REQUIREMENTS — analyze the entire case based on all provided docu
 8. filing_date: date of filing in DD-MMM-YYYY format
 9. pending_duration: calculate from filing_date to today
 10. plain_summary: 3-4 sentences in simple English for a layperson.
-11. key_facts: array of 5-8 factual statements from all documents combined.
+11. key_facts: [LAWYER MODE] Array of 5-8 strictly procedural and factual statements. Use legal terminology where appropriate (e.g., "Impugned order", "Section 482 quashing").
 12. ipc_sections: array of objects {{"section", "description"}}. Include every law cited.
-13. core_legal_questions: array of 3-5 legal issues.
+13. core_legal_questions: [LAWYER MODE] Array of 3-5 technical legal issues (e.g., "Maintainability of the petition").
 14. evidence: array of objects {{"name", "type"}}. List all evidence items mentioned in any file.
 15. case_type: e.g., "CRIMINAL_PETITION", "CIVIL_APPEAL"
 16. is_undertrial: boolean
@@ -201,9 +201,16 @@ STRICT FIELD REQUIREMENTS — analyze the entire case based on all provided docu
     - reasoning: 2 sentences explaining why.
     - category: one of "Cheque Bounce", "Family Dispute", "Landlord-Tenant", "Minor Civil Dispute", "Commercial Dispute", "Not Applicable".
 
-24. student_mode: simple versions of facts/questions/outcome.
+24. student_mode: 
+    - key_facts: [narrative_only] Array of 3-5 sentences. STRIP ALL LEGALESE. Tell it like a story (e.g., "A dispute arose over a property inherited from a grandfather..."). Focus on the 'Conflict'.
+    - legal_questions: [fundamental_rights] Array of 2 simple questions. Focus on "Is it fair?" or "What is the basic rule?".
+    - outcome_explanation: [quick_verdict] A single, punchy 2-sentence summary of the final decision and why it's fair.
 
-CRITICAL: If is_consistent_case is false (e.g. you see documents for 'Shreya Singhal' mixed with 'Puttaswamy'), set all other fields to null and set "error_message" to: "Multiple different case files detected. Please upload documents for only one case at once (e.g., FIR, Evidence, and Charge Sheet for the same case ID)."
+CRITICAL DIFFERENTIATION:
+- LAWYER DATA: Must include specific sections (e.g. "Section 482 CrPC"), procedural history ("Order dated 15.03.2019"), and formal names.
+- STUDENT DATA: Must be readable by a 12-year-old. Use words like "Decision", "Fight", "Result" instead of "Judgment", "Litigation", "Outcome".
+
+CRITICAL: If is_consistent_case is false (e.g. documents for 'Shreya Singhal' mixed with 'Puttaswamy'), set all other fields to null and set "error_message" to: "Multiple different case files detected. Please upload documents for only one case at once (e.g., FIR, Evidence, and Charge Sheet for the same case ID)."
 
 CASE PORTFOLIO:
 {combined_text}"""
