@@ -101,8 +101,14 @@ const LegalAdvisor = () => {
 
         <div className="la-nav-capsule">
           <button 
+            className="la-nav-link"
+            onClick={() => navigate('/public-dashboard')}
+          >
+            Public Dashboard
+          </button>
+          <button 
             className={`la-nav-link ${activeModule === 'advisor' ? 'active' : ''}`}
-            onClick={() => setActiveModule('advisor')}
+            onClick={() => navigate('/modern-advisor')}
           >
             Legal Advisor
           </button>
