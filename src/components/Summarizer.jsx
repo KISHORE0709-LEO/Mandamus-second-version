@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FileUp, CheckCircle2, Search, ChevronRight, Download, Edit3, ThumbsUp, RotateCcw, FileText, Save, ArrowRight, X, ChevronUp, ChevronDown, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { FileUp, CheckCircle2, Search, ChevronRight, Download, Edit3, ThumbsUp, RotateCcw, FileText, Save, ArrowRight, X, ChevronUp, ChevronDown, ShieldCheck, AlertTriangle, Languages } from 'lucide-react';
 import { useMandamus } from '../context/MandamusContext';
 import './Summarizer.css';
 import LegalChat from './LegalChat';
@@ -12,6 +12,141 @@ const STAGES = [
   { id: 'structure',  label: 'STRUCTURING OUTPUT',   sub: 'Compiling structured case abstract…' },
   { id: 'done',      label: 'COMPLETED',             sub: 'Analysis pipeline complete.' },
 ];
+
+const LOCALIZATION = {
+  English: {
+    title: "NEURAL_SUMMARIZER",
+    summary: "CASE_SUMMARY",
+    evidence: "EVIDENCE_PIPELINE",
+    adr: "ADR_ENGINE",
+    inventory: "PORTFOLIO_INDEX",
+    petitioner: "PETITIONER",
+    respondent: "RESPONDENT",
+    facts: "KEY_FACTS_EXTRACTION",
+    questions: "CORE_LEGAL_QUESTIONS",
+    statutes: "FLAGGED STATUTES",
+    outcome: "CASE OUTCOME ANALYSIS",
+    counsel: "Counsel",
+    confidence: "CONFIDENCE SCORE INDEX",
+    strength: "ARGUMENT STRENGTH",
+    path: "PROCEDURAL PATH",
+    view_results: "VIEW RESULTS",
+    new_pdf: "NEW PDF",
+    edit: "EDIT",
+    done: "DONE",
+    export: "PDF EXPORT",
+    approve: "APPROVE",
+    approved: "APPROVED",
+    translate: "TRANSLATE",
+    status_complete: "ANALYSIS_PROTOCOL_COMPLETE",
+    case_id: "CASE_ID",
+    jurisdiction: "JURISDICTION",
+    filing: "Original Filing",
+    legal_mode: "LEGAL",
+    plain_mode: "PLAIN",
+    risk_safe: "SAFE",
+    risk_high: "HIGH RISK"
+  },
+  Hindi: {
+    title: "न्यूरल सारांशकर्ता",
+    summary: "मामले का सारांश",
+    evidence: "साक्ष्य पाइपलाइन",
+    adr: "एडीआर इंजन",
+    inventory: "पोर्टफोलियो इंडेक्स",
+    petitioner: "याचिकाकर्ता",
+    respondent: "प्रतिवादी",
+    facts: "मुख्य तथ्यों का निष्कर्षण",
+    questions: "मुख्य कानूनी प्रश्न",
+    statutes: "चिह्नित कानून",
+    outcome: "मामले के परिणाम का विश्लेषण",
+    counsel: "वकील",
+    confidence: "विश्वास स्कोर इंडेक्स",
+    strength: "तर्क की शक्ति",
+    path: "प्रक्रियात्मक पथ",
+    view_results: "परिणाम देखें",
+    new_pdf: "नई फ़ाइल",
+    edit: "संपादित करें",
+    done: "पूर्ण",
+    export: "पीडीएफ एक्सपोर्ट",
+    approve: "स्वीकार करें",
+    approved: "स्वीकृत",
+    translate: "अनुवाद करें",
+    status_complete: "विश्लेषण प्रक्रिया पूर्ण",
+    case_id: "मामला संख्या",
+    jurisdiction: "अधिकार क्षेत्र",
+    filing: "मूल फाइलिंग",
+    legal_mode: "कानूनी",
+    plain_mode: "सरल",
+    risk_safe: "सुरक्षित",
+    risk_high: "उच्च जोखिम"
+  },
+  Kannada: {
+    title: "ನ್ಯೂರಲ್ ಸಾರಾಂಶ",
+    summary: "ಪ್ರಕರಣದ ಸಾರಾಂಶ",
+    evidence: "ಪುರಾವೆ ಪೈಪ್‌ಲೈನ್",
+    adr: "ಎಡಿಆರ್ ಎಂಜಿನ್",
+    inventory: "ಪೋರ್ಟ್‌ಫೋಲಿಯೋ ಸೂಚ್ಯಂಕ",
+    petitioner: "ಅರ್ಜಿದಾರರು",
+    respondent: "ಪ್ರತಿಕ್ರಿಯೆದಾರరు",
+    facts: "ಪ್ರಮುಖ ಅಂಶಗಳ ಹೊರತೆಗೆಯುವಿಕೆ",
+    questions: "ಮೂಲ ಕಾನೂನು ಪ್ರಶ್ನೆಗಳು",
+    statutes: "ಗುರುತಿಸಲಾದ ಕಾಯ್ದೆಗಳು",
+    outcome: "ಪ್ರಕರಣದ ಫಲಿತಾಂಶದ ವಿಲೇಷಣೆ",
+    counsel: "ವಕೀಲರು",
+    confidence: "ವಿಶ್ವಾಸಾರ್ಹತೆಯ ಅಂಕ",
+    strength: "ವಾದದ ಸಾಮರ್ಥ್ಯ",
+    path: "ಕಾರ್ಯವಿಧಾನದ ಹಾದಿ",
+    view_results: "ಫಲಿತಾಂಶ ನೋಡಿ",
+    new_pdf: "ಹೊಸ ಫೈಲ್",
+    edit: "ತಿದ್ದಿ",
+    done: "ಮುಗಿದಿದೆ",
+    export: "ಪಿಡಿಎಫ್ ರಫ್ತು",
+    approve: "ಅనుಮೋದಿಸಿ",
+    approved: "ಅನುಮೋದಿಸಲಾಗಿದೆ",
+    translate: "ಅನುವಾದಿಸಿ",
+    status_complete: "ವಿಶ್ಲೇಷಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ",
+    case_id: "ಪ್ರಕರಣದ ಸಂಖ್ಯೆ",
+    jurisdiction: "ನ್ಯಾಯವ್ಯಾಪ್ತಿ",
+    filing: "ಮೂಲ ಸಲ್ಲಿಕೆ",
+    legal_mode: "ಕಾನೂನು",
+    plain_mode: "ಸರಳ",
+    risk_safe: "ಸುರಕ್ಷಿತ",
+    risk_high: "ಹೆಚ್ಚಿನ ಅಪಾಯ"
+  },
+  Telugu: {
+    title: "న్యూరల్ సారాంశం",
+    summary: "కేసు సారాంశం",
+    evidence: "సాక్ష్యాల పైప్‌లైన్",
+    adr: "ఏడీఆర్ ఇంజిన్",
+    inventory: "పోర్ట్‌ఫోలియో ఇండెక్స్",
+    petitioner: "పిటిషనర్",
+    respondent: "ప్రతివాది",
+    facts: "ముఖ్య వాస్తవాల సేకరణ",
+    questions: "ముఖ్య చట్టపరమైన ప్రశ్నలు",
+    statutes: "గుర్తించిన చట్టాలు",
+    outcome: "కేసు ఫలితాల విశ్లేషణ",
+    counsel: "న్యాయవాది",
+    confidence: "విశ్వసనీయత స్కోరు",
+    strength: "వాదన బలం",
+    path: "విచారణ మార్గం",
+    view_results: "ఫలితాలు చూడండి",
+    new_pdf: "కొత్త ఫైల్",
+    edit: "సవరించు",
+    done: "పూర్తయింది",
+    export: "పీడీఎఫ్ ఎగుమతి",
+    approve: "ఆమోదించు",
+    approved: "ఆమోదించబడింది",
+    translate: "అనువదించు",
+    status_complete: "విశ్లేషణ పూర్తయింది",
+    case_id: "కేసు సంఖ్య",
+    jurisdiction: "అధికార పరిధి",
+    filing: "అసలు ఫైలింగ్",
+    legal_mode: "చట్టపరమైన",
+    plain_mode: "సరళ",
+    risk_safe: "సురక్షితం",
+    risk_high: "అధిక ప్రమాదం"
+  }
+};
 
 /* ─── CONFIDENCE RING ─── */
 const ConfidenceRing = ({ percent = 92 }) => {
@@ -111,6 +246,11 @@ export default function Summarizer({ onTabChange }) {
   const [errorMsg, setErrorMsg] = useState(null);
   const [viewMode, setViewMode] = useState('lawyer'); // 'lawyer' | 'student'
   const [activeTab, setActiveTab] = useState('summary'); // 'summary' | 'evidence' | 'adr' | 'inventory'
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [targetLang, setTargetLang] = useState('English');
+  
+  // Use targetLang for UI labels so it flips IMMEDIATELY when user selects from dropdown
+  const L = LOCALIZATION[targetLang] || LOCALIZATION.English;
   
   const fileInputRef = useRef(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -278,7 +418,37 @@ export default function Summarizer({ onTabChange }) {
   };
 
   useEffect(() => {
+    if (summaryData.current_language) {
+      setTargetLang(summaryData.current_language);
+    }
+  }, [summaryData.current_language]);
+
+  useEffect(() => {
   }, []);
+
+  const handleTranslate = async () => {
+    setIsTranslating(true);
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/translate/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          data: summaryData,
+          target_language: targetLang
+        }),
+      });
+
+      if (!response.ok) throw new Error("Translation failed");
+      
+      const translatedData = await response.json();
+      updateState({ summariser_output: translatedData });
+    } catch (err) {
+      console.error(err);
+      setErrorMsg("Translation failed. Please try again.");
+    } finally {
+      setIsTranslating(false);
+    }
+  };
 
   const handleRegenerate = () => {
     setApproved(false);
@@ -430,8 +600,8 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
       <div className="sr-page sr-complete-view">
         <div className="sr-header">
           <div>
-            <h1 className="sr-title">NEURAL_SUMMARIZER</h1>
-            <p className="sr-sub">ANALYSIS_PROTOCOL_COMPLETE · CASE_ID: {summaryData.caseId || 'UNKNOWN'} · JURISDICTION: {summaryData.jurisdiction || 'NOT_SPECIFIED'}</p>
+            <h1 className="sr-title">{L.title}</h1>
+            <p className="sr-sub">{L.status_complete} · {L.case_id}: {summaryData.caseId || 'UNKNOWN'} · {L.jurisdiction}: {summaryData.jurisdiction || 'NOT_SPECIFIED'}</p>
           </div>
           <svg className="sr-brain" viewBox="0 0 64 64" fill="none">
             <circle cx="29" cy="21" r="14" fill="#e02020"/>
@@ -446,16 +616,16 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
         {/* ── EXCLUSIVE TAB NAVIGATION ── */}
         <div className="sr-addon-bar">
           <button className={`sr-addon-tab ${activeTab === 'summary' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('summary')}>
-            CASE_SUMMARY
+            {L.summary}
           </button>
           <button className={`sr-addon-tab ${activeTab === 'evidence' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('evidence')}>
-            EVIDENCE_PIPELINE
+            {L.evidence}
           </button>
           <button className={`sr-addon-tab ${activeTab === 'adr' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('adr')}>
-            ADR_ENGINE
+            {L.adr}
           </button>
           <button className={`sr-addon-tab ${activeTab === 'inventory' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('inventory')}>
-            PORTFOLIO_INDEX
+            {L.inventory}
           </button>
         </div>
 
@@ -464,31 +634,31 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
           <div className="sr-sidebar">
             <div className="sr-sidebar-top">
               <div className="sr-tabs">
-                <div className={`sr-tab ${viewMode === 'lawyer' ? 'sr-tab-active' : ''}`} onClick={() => setViewMode('lawyer')}>LAWYER</div>
-                <div className={`sr-tab ${viewMode === 'student' ? 'sr-tab-active' : ''}`} onClick={() => setViewMode('student')}>STUDENT</div>
+                <div className={`sr-tab ${viewMode === 'lawyer' ? 'sr-tab-active' : ''}`} onClick={() => setViewMode('lawyer')}>{L.legal_mode}</div>
+                <div className={`sr-tab ${viewMode === 'student' ? 'sr-tab-active' : ''}`} onClick={() => setViewMode('student')}>{L.plain_mode}</div>
               </div>
-              <div className="sr-risk-badge">● {summaryData.argumentStrength?.petitioner > 60 ? 'HIGH RISK' : 'MODERATE RISK'}</div>
+              <div className="sr-risk-badge">{L.risk_safe}</div>
             </div>
 
             <div className="sr-side-card sr-confidence-card">
               <ConfidenceRing percent={summaryData.confidenceScore || 0} />
-              <div className="sr-conf-lbl">CONFIDENCE SCORE INDEX</div>
+              <div className="sr-conf-lbl">{L.confidence}</div>
             </div>
 
             <div className="sr-side-card">
               <div className="sr-side-title">
-                <div className="sr-bar-icon" /> ARGUMENT STRENGTH
+                <div className="sr-bar-icon" /> {L.strength}
               </div>
               <div className="sr-arg-row">
                 <div className="sr-arg-labels">
-                  <span>PETITIONER</span>
+                  <span>{L.petitioner}</span>
                   <span>{summaryData.argumentStrength?.petitioner || 65}%</span>
                 </div>
                 <div className="sr-arg-track"><div className="sr-arg-fill" style={{width: `${summaryData.argumentStrength?.petitioner || 65}%`, background: '#ff2a2a'}} /></div>
               </div>
               <div className="sr-arg-row" style={{marginTop: '15px'}}>
                 <div className="sr-arg-labels">
-                  <span>RESPONDENT</span>
+                  <span>{L.respondent}</span>
                   <span>{summaryData.argumentStrength?.respondent || 40}%</span>
                 </div>
                 <div className="sr-arg-track"><div className="sr-arg-fill" style={{width: `${summaryData.argumentStrength?.respondent || 40}%`, background: '#555'}} /></div>
@@ -497,14 +667,14 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
 
             <div className="sr-side-card sr-path-card">
               <div className="sr-side-title">
-                <div className="sr-path-icon" /> PROCEDURAL PATH
+                <div className="sr-path-icon" /> {L.path}
               </div>
               <div className="sr-timeline">
                 <div className="sr-tl-item">
                   <div className="sr-tl-dot sr-tl-dot-active" />
                   <div className="sr-tl-content">
                     <div className="sr-tl-date">{summaryData.filing || '12 OCT 2021'}</div>
-                    <div className="sr-tl-title">Original Filing</div>
+                    <div className="sr-tl-title">{L.filing}</div>
                   </div>
                 </div>
                 <div className="sr-tl-line" />
@@ -565,6 +735,26 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                 <button className={`sr-action-btn sr-action-approve ${approved ? 'sr-action-btn-approved' : ''}`} onClick={() => setApproved(!approved)}>
                   <ThumbsUp size={13} /> {approved ? 'APPROVED' : 'APPROVE'}
                 </button>
+
+                <div className="sr-translate-group">
+                  <select 
+                    className="sr-lang-select" 
+                    value={targetLang} 
+                    onChange={(e) => setTargetLang(e.target.value)}
+                  >
+                    <option value="Hindi">Hindi (हिंदी)</option>
+                    <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+                    <option value="Telugu">Telugu (తెలుగు)</option>
+                    <option value="English">English</option>
+                  </select>
+                  <button 
+                    className={`sr-action-btn sr-translate-btn ${isTranslating ? 'sr-loading' : ''}`} 
+                    onClick={handleTranslate}
+                    disabled={isTranslating}
+                  >
+                    <Languages size={13} /> {isTranslating ? '...' : L.translate}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -574,11 +764,11 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                 <div className="sr-row-1">
                   <div className="sr-parties-col">
                     <div className="sr-party-card">
-                      <div className="sr-party-lbl">PETITIONER</div>
+                      <div className="sr-party-lbl">{L.petitioner}</div>
                       {editMode ? (
                         <>
                           <input className="sr-edit-input" value={summaryData.petitioner || ''} onChange={e => handleUpdateSummary({ petitioner: e.target.value})} placeholder="Name" style={{marginBottom: '5px'}} />
-                          <input className="sr-edit-input sr-edit-sm" value={summaryData.petitionerCounsel || ''} onChange={e => handleUpdateSummary({ petitionerCounsel: e.target.value})} placeholder="Counsel" />
+                          <input className="sr-edit-input sr-edit-sm" value={summaryData.petitionerCounsel || ''} onChange={e => handleUpdateSummary({ petitionerCounsel: e.target.value})} placeholder={L.counsel} />
                         </>
                       ) : (
                         <>
@@ -588,11 +778,11 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                       )}
                     </div>
                     <div className="sr-party-card">
-                      <div className="sr-party-lbl" style={{color: '#ff2a2a'}}>RESPONDENT</div>
+                      <div className="sr-party-lbl" style={{color: '#ff2a2a'}}>{L.respondent}</div>
                       {editMode ? (
                         <>
                           <input className="sr-edit-input" value={summaryData.respondent || ''} onChange={e => handleUpdateSummary({ respondent: e.target.value})} placeholder="Name" style={{marginBottom: '5px'}} />
-                          <input className="sr-edit-input sr-edit-sm" value={summaryData.respondentCounsel || ''} onChange={e => handleUpdateSummary({ respondentCounsel: e.target.value})} placeholder="Counsel" />
+                          <input className="sr-edit-input sr-edit-sm" value={summaryData.respondentCounsel || ''} onChange={e => handleUpdateSummary({ respondentCounsel: e.target.value})} placeholder={L.counsel} />
                         </>
                       ) : (
                         <>
@@ -604,7 +794,7 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                   </div>
 
                   <div className="sr-outcome-card">
-                    <div className="sr-outcome-lbl">CASE OUTCOME ANALYSIS V1.2</div>
+                    <div className="sr-outcome-lbl">{L.outcome}</div>
                     <div className="sr-outcome-content">
                       <div className="sr-outcome-icon-box">
                         <ArrowRight size={24} color="#fff" style={{transform: 'rotate(-45deg)'}} />
@@ -654,7 +844,7 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                 ) : (
                   <div className="sr-row-2">
                     <div className="sr-content-box">
-                      <h3 className="sr-box-title">KEY_FACTS_EXTRACTION</h3>
+                      <h3 className="sr-box-title">{L.facts}</h3>
                       <div className="sr-facts-list">
                         {(summaryData.facts || []).map((fact, i) => (
                           <div className="sr-fact-row" key={i}>
@@ -677,7 +867,7 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                       </div>
                     </div>
                     <div className="sr-content-box">
-                      <h3 className="sr-box-title">CORE_LEGAL_QUESTIONS</h3>
+                      <h3 className="sr-box-title">{L.questions}</h3>
                       <div className="sr-q-list">
                         {(summaryData.legalQuestions || []).map((q, i) => (
                           <div className="sr-question-row" key={i}>
@@ -704,7 +894,7 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
 
                 <div className="sr-statutes-card">
                   <div className="sr-card-heading">
-                    <div className="sr-stat-icon" /> FLAGGED STATUTES
+                    <div className="sr-stat-icon" /> {L.statutes}
                   </div>
                   <div className="sr-statutes-grid">
                     {(summaryData.ipcSections || []).map((statute, i) => (
