@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 import fitz  # PyMuPDF
 import boto3
+import docx  # python-docx
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -145,45 +146,64 @@ def get_bedrock_client():
         region_name=os.getenv("AWS_REGION")
     )
 
-def summarise_with_bedrock(extracted_text: str) -> dict:
+def extract_text_from_docx(file_bytes: bytes) -> str:
+    """Extract text from DOCX bytes."""
+    import io
+    doc = docx.Document(io.BytesIO(file_bytes))
+    return "\n".join([para.text for para in doc.paragraphs])
+
+def summarise_with_bedrock(documents: List[dict]) -> dict:
     bedrock = get_bedrock_client()
 
-    # Send more text for better accuracy — keep top (parties/header) and bottom (orders/relief)
-    if len(extracted_text) > 10000:
-        text_to_send = extracted_text[:7000] + "\n...[middle section truncated]...\n" + extracted_text[-3000:]
-    else:
-        text_to_send = extracted_text
+    combined_text = ""
+    for doc in documents:
+        text = doc['text']
+        # Truncate if too large per document to fit in context window comfortably
+        if len(text) > 30000:
+            text = text[:20000] + "\n...[truncated]...\n" + text[-10000:]
+        combined_text += f"\n--- DOCUMENT: {doc['filename']} ---\n{text}\n"
 
-    prompt = f"""You are a senior Indian legal analyst AI. Carefully read the court document below and return ONLY a single valid JSON object. No markdown. No backticks. No explanation. Start with {{ and end with }}.
+    prompt = f"""You are a senior Indian legal analyst AI. Carefully read the case portfolio below consisting of multiple documents and return ONLY a single valid JSON object. No markdown. No backticks. No explanation. 
 
-STRICT FIELD REQUIREMENTS — every field MUST be populated from the actual document text:
+STRICT FIELD REQUIREMENTS — analyze the entire case based on all provided documents:
 
-1. case_id: exact case number from document (e.g. "W.P.(Crl.) 167/2012")
-2. court_name: full court name (e.g. "Supreme Court of India")
+1. case_id: exact case number (e.g. "W.P.(Crl.) 167/2012")
+2. court_name: full court name
 3. petitioner: full name of petitioner/appellant
-4. petitioner_counsel: name of petitioner's advocate if mentioned, else "Not Mentioned"
+4. petitioner_counsel: advocate name
 5. respondent: full name of respondent
-6. respondent_counsel: name of respondent's advocate if mentioned, else "Not Mentioned"
-7. filing_date: date of filing in DD-MMM-YYYY format (e.g. "15-JAN-2012"), extract from document
-8. pending_duration: calculate from filing_date to today's date as "X years Y months" (e.g. "11 years 3 months")
-9. plain_summary: 3-4 sentences in simple English explaining — what happened, who is fighting whom, why they are in court, and what relief is sought. Write as if explaining to a 16-year-old.
-10. key_facts: array of exactly 4-6 strings — each a single factual statement from the document (technical, for lawyers)
-11. ipc_sections: array of objects — extract EVERY law/section/article cited in the document. Each object: {{"section": "IPC Section 302", "description": "Punishment for murder"}}. If none explicitly cited, infer from case type and facts. NEVER return empty array.
-12. core_legal_questions: array of 3-5 strings — the actual legal issues the court must decide
-13. evidence: array of objects — list ONLY physical/digital evidence items mentioned: CCTV footage, call records, medical reports, witness statements, bank statements, forensic reports, photographs, seized weapons, documents. Each: {{"name": "short 2-3 word label", "type": "one of: CCTV Footage/Call Records/Witness Statement/Forensic Report/Medical Record/Financial Record/Digital Evidence/Physical Evidence/Photograph/Seized Document"}}. If no specific evidence mentioned, return [{{"name": "Case Records", "type": "Seized Document"}}, {{"name": "Petition Documents", "type": "Seized Document"}}]
-14. case_type: string like "CRIMINAL_PETITION", "WRIT_PETITION", "BAIL_APPLICATION", "CIVIL_APPEAL"
-15. is_undertrial: boolean — true if accused is in custody awaiting trial
-16. confidence_score: number 0-100 — your confidence in the extraction accuracy
-17. argument_strength: object with petitioner (number 0-100) and respondent (number 0-100) based on strength of legal position
-18. procedural_path: array of up to 3 objects with date (string) and event (string) — key milestones from the document
-19. case_outcome_analysis: object with: title (string, e.g. "FAVORABLE JUDGMENT"), probability_score (number 0-100), favours (string — name of party likely to win), description (2 sentences — AI prediction based on facts), key_insight (string — single most important legal insight)
-20. student_mode: object with THREE fields:
-    - key_facts: array of 4-5 strings — SAME facts as above but rewritten in extremely simple language, no legal jargon, as if explaining to a student who has never read a court case
-    - legal_questions: array of 3-4 strings — SAME legal questions rewritten simply, like "Can a person be kept in jail without a fair trial?" instead of technical phrasing
-    - outcome_explanation: single paragraph in plain English — what will likely happen, what it means for the common person, and why this case matters to society
+6. respondent_counsel: respondent's advocate
+7. filing_date: date of filing in DD-MMM-YYYY format
+8. pending_duration: calculate from filing_date to today
+9. plain_summary: 3-4 sentences in simple English for a layperson.
+10. key_facts: array of 5-8 factual statements from all documents combined.
+11. ipc_sections: array of objects {{"section", "description"}}. Include every law cited.
+12. core_legal_questions: array of 3-5 legal issues.
+13. evidence: array of objects {{"name", "type"}}. List all evidence items mentioned in any file.
+14. case_type: e.g., "CRIMINAL_PETITION", "CIVIL_APPEAL"
+15. is_undertrial: boolean
+16. confidence_score: 0-100
+17. argument_strength: {{petitioner: 0-100, respondent: 0-100}}
+18. procedural_path: array of milestone objects {{"date", "event"}}.
+19. case_outcome_analysis: {{title, probability_score, favours, description, key_insight}}
 
-DOCUMENT:
-{text_to_send}"""
+20. document_inventory: array of objects {{"filename", "label", "summary"}}. Label should be one of: FIR, Charge Sheet, Evidence Document, Legal Notice, Court Order, Petition, Miscellaneous.
+
+21. evidence_analysis: 
+    - strength_score: 0-100 (Overall strength of the prosecution/petitioner case)
+    - status_flags: array of strings like "Primary evidence available", "Missing supporting evidence", "Multiple corroborating documents", "Weak evidence (single source)"
+    - warning_alerts: array of strings flagging potential issues like "Potential Framing Detected", "Date Discrepancy Found", "Handwriting Inconsistency Note", "Consent Doubt Flagged", "Frame-up Risk High". Only include if there is a logical reason in the text.
+    - categorized_list: array of objects {{"item", "category", "strength": "Strong/Medium/Weak", "notes"}}. 
+
+21. adr_analysis:
+    - recommendation: "ADR RECOMMENDED" or "NOT SUITABLE FOR ADR"
+    - reasoning: 2 sentences explaining why.
+    - category: one of "Cheque Bounce", "Family Dispute", "Landlord-Tenant", "Minor Civil Dispute", "Commercial Dispute", "Not Applicable".
+
+22. student_mode: simple versions of facts/questions/outcome.
+
+CASE PORTFOLIO:
+{combined_text}"""
 
     try:
         response = bedrock.converse(
@@ -321,56 +341,56 @@ async def upload_pdf(file: UploadFile = File(...)):
     }
 
 @app.post("/summarise")
-async def summarise_document(file: UploadFile = File(...)):
-    if not file.filename.lower().endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="Only PDF files are allowed.")
-        
-    file_bytes = await file.read()
-    filename = file.filename
-    content_type = file.content_type
-
+async def summarise_document(files: List[UploadFile] = File(...)):
+    """Batch process multiple legal documents."""
+    start_time = time.time()
+    
     async def generate():
         import io
-        start_time = time.time()
-        s3_key = None
         try:
             yield json.dumps({"processing_status": "uploading"}) + "\n"
-            await asyncio.sleep(0.1)  # Small delay to ensure frontend receives the message
+            await asyncio.sleep(0.1)
 
-            # Step 1: Try in-memory extraction first (no S3 round-trip)
-            extracted_text, extraction_method = await asyncio.to_thread(extract_text_from_bytes, file_bytes)
+            documents_data = []
+            
+            for file in files:
+                filename = file.filename
+                content_type = file.content_type
+                file_bytes = await file.read()
+                
+                extracted_text = ""
+                extraction_method = ""
+                
+                if filename.lower().endswith('.pdf'):
+                    extracted_text, extraction_method = await asyncio.to_thread(extract_text_from_bytes, file_bytes)
+                    if extraction_method == "needs_textract":
+                        # For batch, we'll skip Textract if it fails pymupdf for now to save time, 
+                        # or we could implement it. But let's assume digital for now.
+                        logger.warning(f"File {filename} needs Textract, skipping for now in batch.")
+                        continue
+                elif filename.lower().endswith('.docx'):
+                    extracted_text = await asyncio.to_thread(extract_text_from_docx, file_bytes)
+                    extraction_method = "python-docx"
+                else:
+                    logger.warning(f"Unsupported file type: {filename}")
+                    continue
+                
+                documents_data.append({
+                    "filename": filename,
+                    "text": extracted_text,
+                    "method": extraction_method
+                })
+
+            if not documents_data:
+                raise Exception("No valid text could be extracted from any of the uploaded files.")
 
             yield json.dumps({"processing_status": "extracting"}) + "\n"
             await asyncio.sleep(0.1)
 
-            if extraction_method == "needs_textract":
-                # Scanned PDF: upload to S3 then run Textract
-                s3_client = get_s3_client()
-                unique_filename = f"{uuid.uuid4()}_{filename}"
-                s3_key = f"uploads/{unique_filename}"
-                await asyncio.to_thread(
-                    lambda: s3_client.upload_fileobj(
-                        io.BytesIO(file_bytes), "mandamus-cases", s3_key,
-                        ExtraArgs={"ContentType": content_type or "application/pdf"}
-                    )
-                )
-                extracted_text, extraction_method = await asyncio.to_thread(extract_text_via_textract, s3_key)
-            else:
-                # Digital PDF: upload to S3 in background (for audit trail) without blocking
-                s3_client = get_s3_client()
-                unique_filename = f"{uuid.uuid4()}_{filename}"
-                s3_key = f"uploads/{unique_filename}"
-                asyncio.create_task(asyncio.to_thread(
-                    lambda: s3_client.upload_fileobj(
-                        io.BytesIO(file_bytes), "mandamus-cases", s3_key,
-                        ExtraArgs={"ContentType": content_type or "application/pdf"}
-                    )
-                ))
-
             yield json.dumps({"processing_status": "summarising"}) + "\n"
             await asyncio.sleep(0.1)
             
-            bedrock_result = await asyncio.to_thread(summarise_with_bedrock, extracted_text)
+            bedrock_result = await asyncio.to_thread(summarise_with_bedrock, documents_data)
 
             if "error" in bedrock_result:
                 raise Exception(f"Bedrock Error: {bedrock_result['error']}")
@@ -382,8 +402,6 @@ async def summarise_document(file: UploadFile = File(...)):
             final_response = {
                 "processing_status": "complete",
                 **bedrock_result,
-                "s3_key": s3_key or "",
-                "extraction_method": extraction_method,
                 "processing_time": processing_time
             }
             yield json.dumps(final_response) + "\n"

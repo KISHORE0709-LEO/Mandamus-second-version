@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FileUp, CheckCircle2, Search, ChevronRight, Download, Edit3, ThumbsUp, RotateCcw, FileText, Save, ArrowRight, X } from 'lucide-react';
+import { FileUp, CheckCircle2, Search, ChevronRight, Download, Edit3, ThumbsUp, RotateCcw, FileText, Save, ArrowRight, X, ChevronUp, ChevronDown, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { useMandamus } from '../context/MandamusContext';
 import './Summarizer.css';
 import LegalChat from './LegalChat';
@@ -110,9 +110,10 @@ export default function Summarizer({ onTabChange }) {
   const [approved, setApproved] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [viewMode, setViewMode] = useState('lawyer'); // 'lawyer' | 'student'
+  const [activeTab, setActiveTab] = useState('summary'); // 'summary' | 'evidence' | 'adr' | 'inventory'
   
   const fileInputRef = useRef(null);
-  const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState([]);
 
   // Auto-calculate pending duration if backend returns N/A
   const computePendingDuration = (filing) => {
@@ -134,19 +135,34 @@ export default function Summarizer({ onTabChange }) {
   };
 
   const handleFileSelect = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setErrorMsg("Please upload a PDF file.");
-      return;
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+    
+    const validFiles = files.filter(file => {
+      const name = file.name.toLowerCase();
+      return name.endsWith('.pdf') || name.endsWith('.docx');
+    });
+
+    if (validFiles.length < files.length) {
+      setErrorMsg("Some files were skipped. Only PDF and DOCX are allowed.");
+    } else {
+      setErrorMsg(null);
     }
-    setErrorMsg(null);
-    setSelectedFile(file);
+
+    setSelectedFiles(prev => {
+      const combined = [...prev, ...validFiles];
+      const unique = combined.filter((v, i, a) => a.findIndex(t => (t.name === v.name)) === i);
+      return unique.slice(0, 10);
+    });
+  };
+
+  const removeFile = (index) => {
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   const startProcessing = async () => {
-    if (!selectedFile) {
-      setErrorMsg("Please select a file first.");
+    if (selectedFiles.length === 0) {
+      setErrorMsg("Please select at least one file first.");
       return;
     }
     
@@ -157,7 +173,9 @@ export default function Summarizer({ onTabChange }) {
     setErrorMsg(null);
     
     const formData = new FormData();
-    formData.append('file', selectedFile);
+    selectedFiles.forEach(file => {
+      formData.append('files', file);
+    });
 
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/summarise`, {
@@ -215,7 +233,10 @@ export default function Summarizer({ onTabChange }) {
                      argumentStrength: data.argument_strength || {},
                      proceduralPath: data.procedural_path || [],
                      caseOutcomeAnalysis: data.case_outcome_analysis || {},
+                     documentInventory: data.document_inventory || [],
                      studentMode: data.student_mode || null,
+                     evidenceAnalysis: data.evidence_analysis || {},
+                     adrAnalysis: data.adr_analysis || {},
                      processingTime: data.processing_time || 0,
                      extractionMethod: data.extraction_method || ''
                    };
@@ -250,8 +271,6 @@ export default function Summarizer({ onTabChange }) {
   };
 
   useEffect(() => {
-    // cleanup not needed for fetch stream directly since it auto-cancels when unmounted, 
-    // but preserving hook structure
   }, []);
 
   const handleRegenerate = () => {
@@ -292,10 +311,6 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
     URL.revokeObjectURL(url);
   };
 
-  const handleFeatureNotReady = (feature) => {
-    alert(`[SYSTEM_NOTICE]: The ${feature} module is currently offline or requires further integration.`);
-  };
-
   const handleSendToPrecedent = () => {
     if (onTabChange) onTabChange('precedent');
   };
@@ -324,19 +339,44 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
             type="file" 
             ref={fileInputRef} 
             onChange={handleFileSelect} 
-            accept="application/pdf" 
+            accept=".pdf,.docx" 
+            multiple
             style={{ display: 'none' }} 
           />
-          <div className="sr-drop" onClick={() => fileInputRef.current?.click()}>
-            <FileUp size={38} className="sr-drop-icon" />
-            <span>{selectedFile ? selectedFile.name : 'CLICK OR DROP PDF TO UPLOAD'}</span>
+          <div className="sr-drop-container">
+            <div className="sr-drop" onClick={() => fileInputRef.current?.click()}>
+              <FileUp size={38} className="sr-drop-icon" />
+              <span>{selectedFiles.length > 0 ? `${selectedFiles.length} FILES SELECTED` : 'CLICK OR DROP PDF/DOCX TO UPLOAD'}</span>
+            </div>
+            
+            {selectedFiles.length > 0 && (
+              <div className="sr-file-list">
+                {selectedFiles.map((file, i) => (
+                  <div key={i} className="sr-file-item">
+                    <FileText size={14} color="#e02020" />
+                    <span className="sr-file-name">{file.name}</span>
+                    <span className="sr-file-size">{(file.size / 1024).toFixed(1)}KB</span>
+                    <X size={14} className="sr-file-remove" onClick={(e) => { e.stopPropagation(); removeFile(i); }} />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
+
           <div className="sr-ingest-col">
             <div className="sr-metric">
-              <span className="sr-metric-lbl">CURRENT_BATCH_SIZE</span>
-              <span className="sr-metric-val">{selectedFile ? (selectedFile.size / 1024).toFixed(2) + ' KB' : '0.00 KB'}</span>
+              <span className="sr-metric-lbl">BATCH_TOTAL_SIZE</span>
+              <span className="sr-metric-val">
+                {(selectedFiles.reduce((acc, f) => acc + f.size, 0) / 1024 / 1024).toFixed(2)} MB
+              </span>
             </div>
-            <button className="sr-scan-btn" onClick={startProcessing}>INITIALIZE SCAN</button>
+            <button 
+              className="sr-scan-btn" 
+              onClick={startProcessing}
+              disabled={selectedFiles.length === 0}
+            >
+              INITIALIZE SCAN
+            </button>
           </div>
         </div>
         {errorMsg && <div style={{ color: '#ff2a2a', marginTop: '10px', textAlign: 'center', fontFamily: 'monospace' }}>[ERROR] {errorMsg}</div>}
@@ -369,7 +409,6 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
 
   /* ─── RESULTS STATE ─── */
   if (phase === 'complete') {
-    // Pre-compute student mode content (avoids IIFE in JSX)
     const studentFacts = summaryData.studentMode?.key_facts?.length
       ? summaryData.studentMode.key_facts
       : (summaryData.plainSummary
@@ -397,11 +436,25 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
           </svg>
         </div>
 
+        {/* ── EXCLUSIVE TAB NAVIGATION ── */}
+        <div className="sr-addon-bar">
+          <button className={`sr-addon-tab ${activeTab === 'summary' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('summary')}>
+            CASE_SUMMARY
+          </button>
+          <button className={`sr-addon-tab ${activeTab === 'evidence' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('evidence')}>
+            EVIDENCE_PIPELINE
+          </button>
+          <button className={`sr-addon-tab ${activeTab === 'adr' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('adr')}>
+            ADR_ENGINE
+          </button>
+          <button className={`sr-addon-tab ${activeTab === 'inventory' ? 'sr-addon-active' : ''}`} onClick={() => setActiveTab('inventory')}>
+            PORTFOLIO_INDEX
+          </button>
+        </div>
 
         <div className="sr-layout-grid">
           {/* ── LEFT SIDEBAR ── */}
           <div className="sr-sidebar">
-            
             <div className="sr-sidebar-top">
               <div className="sr-tabs">
                 <div className={`sr-tab ${viewMode === 'lawyer' ? 'sr-tab-active' : ''}`} onClick={() => setViewMode('lawyer')}>LAWYER</div>
@@ -465,47 +518,10 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                 </div>
               </div>
             </div>
-
-            {/* ── EVIDENCE METADATA ── */}
-            <div className="sr-side-card sr-evidence-card">
-              <div className="sr-side-title">
-                <div className="sr-path-icon" /> EVIDENCE METADATA
-              </div>
-              <div className="sr-ev-list">
-                {(summaryData.evidence || []).length === 0 ? (
-                  <div className="sr-ev-empty">No evidence extracted.</div>
-                ) : (
-                  <>
-                    {(summaryData.evidence || []).map((ev, i) => {
-                      const name = typeof ev === 'string' ? ev : (ev.name || String(ev));
-                      const type = typeof ev === 'object' ? (ev.type || 'Document') : 'Document';
-                      return (
-                        <div className="sr-ev-row" key={i}>
-                          <div className="sr-ev-info">
-                            <div className="sr-ev-name">{name}</div>
-                            <div className="sr-ev-type-tag">{type}</div>
-                          </div>
-                          <div className="sr-ev-status">✓</div>
-                        </div>
-                      );
-                    })}
-                    {(summaryData.evidence || []).every(e => {
-                      const n = typeof e === 'string' ? e : (e.name || '');
-                      return n === 'Case Records' || n === 'Petition Documents';
-                    }) && (
-                      <div className="sr-ev-note">No physical evidence cited. Showing procedural records.</div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-            
           </div>
 
           {/* ── RIGHT MAIN CONTENT ── */}
           <div className="sr-main">
-            
-            {/* Header Box */}
             <div className="sr-main-header">
               <div className="sr-header-left">
                 <div className="sr-header-meta">
@@ -545,214 +561,270 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
               </div>
             </div>
 
-            {/* Row 1: Parties and Outcome */}
-            <div className="sr-row-1">
-              <div className="sr-parties-col">
-                <div className="sr-party-card">
-                  <div className="sr-party-lbl">PETITIONER</div>
-                  {editMode ? (
-                    <>
-                      <input className="sr-edit-input" value={summaryData.petitioner || ''} onChange={e => handleUpdateSummary({ petitioner: e.target.value})} placeholder="Name" style={{marginBottom: '5px'}} />
-                      <input className="sr-edit-input sr-edit-sm" value={summaryData.petitionerCounsel || ''} onChange={e => handleUpdateSummary({ petitionerCounsel: e.target.value})} placeholder="Counsel" />
-                    </>
-                  ) : (
-                    <>
-                      <div className="sr-party-val">{summaryData.petitioner || 'Adv. General Rajesh Shirodkar'}</div>
-                      <div className="sr-party-sub">{summaryData.petitionerCounsel || 'DEPT OF HOME AFFAIRS'}</div>
-                    </>
-                  )}
-                </div>
-                <div className="sr-party-card">
-                  <div className="sr-party-lbl" style={{color: '#ff2a2a'}}>RESPONDENT</div>
-                  {editMode ? (
-                    <>
-                      <input className="sr-edit-input" value={summaryData.respondent || ''} onChange={e => handleUpdateSummary({ respondent: e.target.value})} placeholder="Name" style={{marginBottom: '5px'}} />
-                      <input className="sr-edit-input sr-edit-sm" value={summaryData.respondentCounsel || ''} onChange={e => handleUpdateSummary({ respondentCounsel: e.target.value})} placeholder="Counsel" />
-                    </>
-                  ) : (
-                    <>
-                      <div className="sr-party-val">{summaryData.respondent || 'Anish Malhotra'}</div>
-                      <div className="sr-party-sub">{summaryData.respondentCounsel || 'S. CHATTERJEE & ASSOCIATES'}</div>
-                    </>
-                  )}
-                </div>
-              </div>
+            {/* ── TABBED CONTENT LAYERS ── */}
+            {activeTab === 'summary' && (
+              <>
+                <div className="sr-row-1">
+                  <div className="sr-parties-col">
+                    <div className="sr-party-card">
+                      <div className="sr-party-lbl">PETITIONER</div>
+                      {editMode ? (
+                        <>
+                          <input className="sr-edit-input" value={summaryData.petitioner || ''} onChange={e => handleUpdateSummary({ petitioner: e.target.value})} placeholder="Name" style={{marginBottom: '5px'}} />
+                          <input className="sr-edit-input sr-edit-sm" value={summaryData.petitionerCounsel || ''} onChange={e => handleUpdateSummary({ petitionerCounsel: e.target.value})} placeholder="Counsel" />
+                        </>
+                      ) : (
+                        <>
+                          <div className="sr-party-val">{summaryData.petitioner || 'Adv. General Rajesh Shirodkar'}</div>
+                          <div className="sr-party-sub">{summaryData.petitionerCounsel || 'DEPT OF HOME AFFAIRS'}</div>
+                        </>
+                      )}
+                    </div>
+                    <div className="sr-party-card">
+                      <div className="sr-party-lbl" style={{color: '#ff2a2a'}}>RESPONDENT</div>
+                      {editMode ? (
+                        <>
+                          <input className="sr-edit-input" value={summaryData.respondent || ''} onChange={e => handleUpdateSummary({ respondent: e.target.value})} placeholder="Name" style={{marginBottom: '5px'}} />
+                          <input className="sr-edit-input sr-edit-sm" value={summaryData.respondentCounsel || ''} onChange={e => handleUpdateSummary({ respondentCounsel: e.target.value})} placeholder="Counsel" />
+                        </>
+                      ) : (
+                        <>
+                          <div className="sr-party-val">{summaryData.respondent || 'Anish Malhotra'}</div>
+                          <div className="sr-party-sub">{summaryData.respondentCounsel || 'S. CHATTERJEE & ASSOCIATES'}</div>
+                        </>
+                      )}
+                    </div>
+                  </div>
 
-              <div className="sr-outcome-card">
-                <div className="sr-outcome-lbl">CASE OUTCOME ANALYSIS V1.2</div>
-                <div className="sr-outcome-content">
-                  <div className="sr-outcome-icon-box">
-                    <ArrowRight size={24} color="#fff" style={{transform: 'rotate(-45deg)'}} />
-                  </div>
-                  <div>
-                    <div className="sr-outcome-title">{summaryData.caseOutcomeAnalysis?.title || 'FAVORABLE JUDGMENT'}</div>
-                    <div className="sr-outcome-sub">PROBABILITY: {summaryData.caseOutcomeAnalysis?.probability_score ? `${summaryData.caseOutcomeAnalysis.probability_score}%` : 'HIGH (84%)'} — FAVOURS {summaryData.caseOutcomeAnalysis?.favours || summaryData.petitioner || 'PETITIONER'}</div>
+                  <div className="sr-outcome-card">
+                    <div className="sr-outcome-lbl">CASE OUTCOME ANALYSIS V1.2</div>
+                    <div className="sr-outcome-content">
+                      <div className="sr-outcome-icon-box">
+                        <ArrowRight size={24} color="#fff" style={{transform: 'rotate(-45deg)'}} />
+                      </div>
+                      <div>
+                        <div className="sr-outcome-title">{summaryData.caseOutcomeAnalysis?.title || 'FAVORABLE JUDGMENT'}</div>
+                        <div className="sr-outcome-sub">PROBABILITY: {summaryData.caseOutcomeAnalysis?.probability_score ? `${summaryData.caseOutcomeAnalysis.probability_score}%` : 'HIGH (84%)'} — FAVOURS {summaryData.caseOutcomeAnalysis?.favours || summaryData.petitioner || 'PETITIONER'}</div>
+                      </div>
+                    </div>
+                    <p className="sr-outcome-desc">
+                      {summaryData.caseOutcomeAnalysis?.description || `AI synthesis of similar precedents suggested interpretation favoured prosecution.`} <span className="sr-highlight">{summaryData.caseOutcomeAnalysis?.key_insight || 'Key Insight: Precedent Applicability'}</span>
+                    </p>
+                    <div className="sr-outcome-bg-decor" />
                   </div>
                 </div>
-                <p className="sr-outcome-desc">
-                  {summaryData.caseOutcomeAnalysis?.description || `AI synthesis of similar precedents in ${summaryData.jurisdiction || 'Delhi High Court'} suggests interpretation favoured prosecution in similar filings.`} <span className="sr-highlight">{summaryData.caseOutcomeAnalysis?.key_insight || 'Key Insight: Precedent Applicability'}</span>
-                </p>
-                <div className="sr-outcome-bg-decor" />
-              </div>
-            </div>
 
-            {/* Row 2: Facts and Questions — mode-aware */}
-            {viewMode === 'student' ? (
-              <div className="sr-student-banner">
-                <div className="sr-student-badge">📚 STUDENT MODE — SIMPLIFIED BREAKDOWN</div>
-                <div className="sr-row-2">
-                  <div className="sr-facts-card">
-                    <div className="sr-card-heading">
-                      <CheckCircle2 size={14} color="#ff2a2a" style={{marginRight: '8px'}} /> WHAT HAPPENED (SIMPLIFIED)
+                {/* Row 2: Facts and Questions */}
+                {viewMode === 'student' ? (
+                  <div className="sr-row-2">
+                    <div className="sr-content-box">
+                      <h3 className="sr-box-title">THE STORY (FACTS)</h3>
+                      <div className="sr-facts-list">
+                        {studentFacts.map((fact, i) => (
+                          <div className="sr-fact-item" key={i}>
+                            <div className="sr-fact-num">{String(i + 1).padStart(2, '0')}</div>
+                            <p>{fact}</p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="sr-facts-list">
-                      {studentFacts.map((txt, i) => (
-                        <div className="sr-fact-row" key={i}>
-                          <span className="sr-fact-num">{String(i + 1).padStart(2, '0')}</span>
-                          <p className="sr-fact-txt">{txt}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="sr-questions-card">
-                    <div className="sr-card-heading">
-                      <span style={{color: '#ff2a2a', marginRight: '8px', fontWeight: 'bold'}}>?</span> LEGAL QUESTIONS (PLAIN ENGLISH)
-                    </div>
-                    <div className="sr-questions-list">
-                      {studentQuestions.map((q, i) => (
-                        <div className="sr-question-row" key={i}>
-                          <span className="sr-q-icon">—</span>
-                          <p className="sr-q-txt">{q}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="sr-student-outcome">
-                      <div className="sr-student-outcome-lbl">WHAT THIS MEANS FOR COMMON PEOPLE</div>
-                      <p className="sr-fact-txt" style={{marginTop: '8px'}}>{studentOutcome}</p>
+                    <div className="sr-content-box">
+                      <h3 className="sr-box-title">BIG QUESTIONS</h3>
+                      <div className="sr-q-list">
+                        {studentQuestions.map((q, i) => (
+                          <div className="sr-q-item" key={i}>
+                            <div className="sr-q-bullet" />
+                            <p>{q}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="sr-student-outcome">
+                        <h4>What this means:</h4>
+                        <p>{studentOutcome}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="sr-row-2">
-                <div className="sr-facts-card">
-                  <div className="sr-card-heading">
-                    <CheckCircle2 size={14} color="#ff2a2a" style={{marginRight: '8px'}} /> KEY FACTS
-                  </div>
-                  <div className="sr-facts-list">
-                    {(summaryData.facts || []).map((txt, i) => (
-                      <div className="sr-fact-row" key={i}>
-                        <span className="sr-fact-num">{String(i + 1).padStart(2, '0')}</span>
-                        {editMode ? (
-                          <textarea
-                            className="sr-edit-textarea"
-                            value={txt}
-                            onChange={e => {
-                              const f = [...summaryData.facts];
-                              f[i] = e.target.value;
-                              handleUpdateSummary({ facts: f });
-                            }}
-                          />
-                        ) : (
-                          <p className="sr-fact-txt">
-                            {txt}
-                            {i === (summaryData.facts || []).length - 1 && (
-                              <span className="sr-risk-point">RISK POINT</span>
+                ) : (
+                  <div className="sr-row-2">
+                    <div className="sr-content-box">
+                      <h3 className="sr-box-title">KEY_FACTS_EXTRACTION</h3>
+                      <div className="sr-facts-list">
+                        {(summaryData.facts || []).map((fact, i) => (
+                          <div className="sr-fact-item" key={i}>
+                            <div className="sr-fact-num">{String(i + 1).padStart(2, '0')}</div>
+                            {editMode ? (
+                              <textarea
+                                className="sr-edit-textarea"
+                                value={fact}
+                                onChange={e => {
+                                  const f = [...summaryData.facts];
+                                  f[i] = e.target.value;
+                                  handleUpdateSummary({ facts: f });
+                                }}
+                              />
+                            ) : (
+                              <p className="sr-fact-txt">{fact}</p>
                             )}
-                          </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="sr-content-box">
+                      <h3 className="sr-box-title">CORE_LEGAL_QUESTIONS</h3>
+                      <div className="sr-q-list">
+                        {(summaryData.legalQuestions || []).map((q, i) => (
+                          <div className="sr-q-item" key={i}>
+                            <div className="sr-q-bullet" />
+                            {editMode ? (
+                              <textarea
+                                className="sr-edit-textarea"
+                                value={q}
+                                onChange={e => {
+                                  const lq = [...summaryData.legalQuestions];
+                                  lq[i] = e.target.value;
+                                  handleUpdateSummary({ legalQuestions: lq });
+                                }}
+                              />
+                            ) : (
+                              <p className="sr-q-txt">{q}</p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="sr-statutes-card">
+                  <div className="sr-card-heading">
+                    <div className="sr-stat-icon" /> FLAGGED STATUTES
+                  </div>
+                  <div className="sr-statutes-grid">
+                    {(summaryData.ipcSections || []).map((statute, i) => (
+                      <div className="sr-stat-box" key={i}>
+                        {editMode ? (
+                          <>
+                            <input className="sr-edit-input" value={statute.section || ''} onChange={e => { const s = [...summaryData.ipcSections]; s[i].section = e.target.value; handleUpdateSummary({ ipcSections: s}) }} style={{marginBottom: '5px'}} />
+                            <textarea className="sr-edit-textarea sr-edit-textarea-sm" value={statute.description || ''} onChange={e => { const s = [...summaryData.ipcSections]; s[i].description = e.target.value; handleUpdateSummary({ ipcSections: s}) }} />
+                          </>
+                        ) : (
+                          <>
+                            <div className="sr-stat-code">{statute.section || 'UNKNOWN'}</div>
+                            <div className="sr-stat-desc">{statute.description || ''}</div>
+                          </>
                         )}
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="sr-questions-card">
-                  <div className="sr-card-heading">
-                    <span style={{color: '#ff2a2a', marginRight: '8px', fontWeight: 'bold'}}>?</span> LEGAL QUESTIONS
+
+                <div className="sr-chat-card" style={{ width: '100%', marginBottom: '24px' }}>
+                  <div className="sr-card-heading">HELP_ASSISTANT</div>
+                  <LegalChat summary={summaryData} context="analysis" />
+                </div>
+              </>
+            )}
+
+            {/* Evidence Pipeline */}
+            {activeTab === 'evidence' && (
+              <div className="sr-addon-card sr-evidence-analysis animate-in">
+                <div className="sr-addon-header">
+                  <div className="sr-addon-title-group">
+                    <ShieldCheck size={18} color="#00c853" />
+                    <h3 className="sr-box-title">EVIDENCE_PIPELINE_ANALYSIS</h3>
                   </div>
-                  <div className="sr-questions-list">
-                    {(summaryData.legalQuestions || []).map((q, i) => (
-                      <div className="sr-question-row" key={i}>
-                        <span className="sr-q-icon">—</span>
-                        {editMode ? (
-                          <textarea
-                            className="sr-edit-textarea"
-                            value={q}
-                            onChange={e => {
-                              const lq = [...summaryData.legalQuestions];
-                              lq[i] = e.target.value;
-                              handleUpdateSummary({ legalQuestions: lq });
-                            }}
-                          />
-                        ) : (
-                          <p className={`sr-q-txt ${i % 2 !== 0 ? 'sr-q-italic' : ''}`}>{q}</p>
-                        )}
-                      </div>
-                    ))}
+                  <div className="sr-strength-meter">
+                    <span className="sr-strength-lbl">VALIDITY_INDEX</span>
+                    <div className="sr-strength-bar">
+                      <div 
+                        className="sr-strength-fill" 
+                        style={{ 
+                          width: `${summaryData.evidenceAnalysis?.strength_score || 0}%`,
+                          backgroundColor: (summaryData.evidenceAnalysis?.strength_score || 0) > 70 ? '#00c853' : (summaryData.evidenceAnalysis?.strength_score || 0) > 40 ? '#ffab00' : '#ff2a2a'
+                        }} 
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sr-analysis-flags">
+                  {(summaryData.evidenceAnalysis?.status_flags || []).map((f, i) => <span key={i} className="sr-flag-badge">✓ {f}</span>)}
+                  {(summaryData.evidenceAnalysis?.warning_alerts || []).map((a, i) => <span key={i} className="sr-alert-badge">⚠ {a}</span>)}
+                </div>
+
+                <div className="sr-analysis-table-wrap">
+                  <table className="sr-analysis-table">
+                    <thead><tr><th>SOURCE</th><th>CATEGORY</th><th>STRENGTH</th><th>OBSERVATIONS</th></tr></thead>
+                    <tbody>
+                      {(summaryData.evidenceAnalysis?.categorized_list || []).map((item, i) => (
+                        <tr key={i}>
+                          <td className="sr-td-item">{item.item}</td>
+                          <td className="sr-td-cat">{item.category}</td>
+                          <td className={`sr-td-str sr-str-${item.strength?.toLowerCase()}`}>{item.strength}</td>
+                          <td className="sr-td-notes">{item.notes}</td>
+                        </tr>
+                      ))}
+                      {(summaryData.evidenceAnalysis?.categorized_list || []).length === 0 && (
+                        <tr><td colSpan="4" className="sr-td-empty">No detailed evidence parsed.</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* ADR Decision Engine */}
+            {activeTab === 'adr' && (
+              <div className="sr-addon-card sr-adr-box animate-in">
+                <div className="sr-addon-header">
+                  <div className="sr-addon-title-group">
+                    <RotateCcw size={18} color="#ffab00" />
+                    <h3 className="sr-box-title">ADR_DECISION_ENGINE</h3>
+                  </div>
+                  <div className={`sr-adr-status ${summaryData.adrAnalysis?.recommendation === 'ADR RECOMMENDED' ? 'sr-adr-yes' : 'sr-adr-no'}`}>
+                    {summaryData.adrAnalysis?.recommendation || 'NOT_EVALUATED'}
+                  </div>
+                </div>
+                <div className="sr-adr-content-modern">
+                  <div className="sr-adr-meta">
+                    <div className="sr-adr-cat-tag">CASE_CATEGORY: {summaryData.adrAnalysis?.category || 'PENDING'}</div>
+                    <p className="sr-adr-reasoning-txt">{summaryData.adrAnalysis?.reasoning || 'Mediation suitability requires cross-referencing with procedural path.'}</p>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Row 3: Statutes */}
-            <div className="sr-statutes-card">
-              <div className="sr-card-heading">
-                <div className="sr-stat-icon" /> FLAGGED STATUTES
-              </div>
-              <div className="sr-statutes-grid">
-                {(summaryData.ipcSections || []).map((statute, i) => (
-                  <div className="sr-stat-box" key={i}>
-                    {editMode ? (
-                      <>
-                        <input className="sr-edit-input" value={statute.section || ''} onChange={e => { const s = [...summaryData.ipcSections]; s[i].section = e.target.value; handleUpdateSummary({ ipcSections: s}) }} style={{marginBottom: '5px'}} />
-                        <textarea className="sr-edit-textarea sr-edit-textarea-sm" value={statute.description || ''} onChange={e => { const s = [...summaryData.ipcSections]; s[i].description = e.target.value; handleUpdateSummary({ ipcSections: s}) }} />
-                      </>
-                    ) : (
-                      <>
-                        <div className="sr-stat-code">{statute.section || 'UNKNOWN'}</div>
-                        <div className="sr-stat-desc">{statute.description || ''}</div>
-                      </>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Row 4: Help Assistant Chat */}
-            <div className="sr-chat-card" style={{ width: '100%', marginBottom: '24px' }}>
-              <div className="sr-card-heading">
-                 HELP_ASSISTANT
-              </div>
-              <LegalChat summary={summaryData} context="analysis" />
-            </div>
-
-            {/* CTAs */}
-            <div className="sr-cta-group">
-              <button className="sr-cta sr-cta-primary" onClick={handleSendToPrecedent}>
-                <Search size={18} />
-                <div className="sr-cta-txt">
-                  <span className="sr-cta-main">SEND TO PRECEDENT FINDER</span>
-                  <span className="sr-cta-sub">EXECUTE NEURAL DEEP-SEARCH FOR SIMILAR LEGAL PRECEDENTS</span>
+            {/* Case Portfolio Index */}
+            {activeTab === 'inventory' && (
+              <div className="sr-addon-card animate-in">
+                <h3 className="sr-box-title">CASE_PORTFOLIO_INVENTORY</h3>
+                <div className="sr-inventory-grid">
+                  {(summaryData.documentInventory || []).map((doc, i) => (
+                    <div key={i} className="sr-inventory-item">
+                      <div className="sr-inv-header">
+                        <span className={`sr-inv-label sr-label-${doc.label?.toLowerCase().replace(/\s+/g, '-')}`}>{doc.label || 'MISC'}</span>
+                        <span className="sr-inv-filename">{doc.filename}</span>
+                      </div>
+                      <p className="sr-inv-summary">{doc.summary}</p>
+                    </div>
+                  ))}
+                  {(summaryData.documentInventory || []).length === 0 && (
+                    <div className="sr-inv-empty">No indexed documents found.</div>
+                  )}
                 </div>
-                <ChevronRight size={20} />
-              </button>
-              <div className="sr-cta-row">
-                <button className="sr-cta sr-cta-secondary" onClick={() => handleFeatureNotReady('DRAFT_GENERATOR')}>
-                  <FileText size={16} />
-                  <div className="sr-cta-txt">
-                    <span className="sr-cta-main">GENERATE DRAFT</span>
-                    <span className="sr-cta-sub">AUTO-COMPOSE LEGAL PETITION DRAFT</span>
-                  </div>
-                  <ChevronRight size={18} />
-                </button>
-                <button className="sr-cta sr-cta-tertiary" onClick={() => handleFeatureNotReady('SAVE_TO_REPOSITORY')}>
-                  <Save size={16} />
-                  <div className="sr-cta-txt">
-                    <span className="sr-cta-main">SAVE CASE</span>
-                    <span className="sr-cta-sub">STORE IN CASE REPOSITORY</span>
-                  </div>
-                  <ChevronRight size={18} />
-                </button>
               </div>
+            )}
+
+            <div className="sr-cta-group">
+              <button className="sr-cta-btn sr-cta-primary" onClick={handleSendToPrecedent}>
+                FIND SIMILAR PRECEDENTS <ArrowRight size={18} />
+              </button>
+              <button className="sr-cta-btn" onClick={() => onTabChange('draft')}>
+                DRAFT LEGAL NOTICE <ArrowRight size={18} />
+              </button>
+              <button className="sr-cta-btn" onClick={() => onTabChange('schedule')}>
+                SCHEDULE HEARING <ArrowRight size={18} />
+              </button>
             </div>
 
           </div>
