@@ -1,5 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { auth } from '../lib/firebase';
 import { 
   ShieldCheck, 
   ArrowLeft, 
@@ -15,13 +17,21 @@ import {
   Eye,
   EyeOff,
   Search,
-  FileText
+  FileText,
+  User,
+  LogOut
 } from 'lucide-react';
 import './SilentJustice.css';
 
 const SilentJustice = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const fileInputRef = useRef(null);
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    navigate('/login');
+  };
   
   const [step, setStep] = useState('report'); // 'report', 'success', 'track'
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -105,14 +115,45 @@ const SilentJustice = () => {
           <div className="sj-grid"></div>
         </div>
         
-        <nav className="sj-navbar">
-          <div className="sj-logo" onClick={() => setIsAuthorityMode(false)}>
-            <ShieldCheck size={28} color="#d62828" />
-            <span>AUTHORITY PORTAL</span>
+        <nav className="la-navbar">
+          <div className="la-logo" onClick={() => navigate('/public-dashboard')}>
+            <img src="/Logo.png" alt="Logo" />
+            <span>MANDAMUS</span>
           </div>
-          <button className="sj-back-btn" onClick={() => setIsAuthorityMode(false)}>
-            <ArrowLeft size={18} /> Exit Portal
-          </button>
+
+          <div className="la-nav-capsule">
+            <button 
+              className="la-nav-link"
+              onClick={() => navigate('/public-dashboard')}
+            >
+              Public Dashboard
+            </button>
+            <button 
+              className="la-nav-link"
+              onClick={() => navigate('/modern-advisor')}
+            >
+              Legal Advisor
+            </button>
+            <button 
+              className="la-nav-link active"
+              onClick={() => navigate('/vault')}
+            >
+              Silent Justice
+            </button>
+          </div>
+
+          <div className="la-nav-right">
+            <div className="la-user-info">
+              <span className="la-user-name">{user?.displayName || 'User'}</span>
+              <div className="la-avatar">
+                <User size={18} />
+              </div>
+            </div>
+            <button className="la-logout-btn" onClick={handleLogout} title="Sign Out">
+              <LogOut size={18} />
+              <span>Logout</span>
+            </button>
+          </div>
         </nav>
 
         <main className="sj-content">
@@ -145,14 +186,45 @@ const SilentJustice = () => {
         <div className="sj-grid"></div>
       </div>
 
-      <nav className="sj-navbar">
-        <div className="sj-logo" onClick={() => navigate('/public-dashboard')}>
+      <nav className="la-navbar">
+        <div className="la-logo" onClick={() => navigate('/public-dashboard')}>
           <img src="/Logo.png" alt="Logo" />
           <span>MANDAMUS</span>
         </div>
-        <button className="sj-back-btn" onClick={() => navigate('/public-dashboard')}>
-          <ArrowLeft size={18} /> Dashboard
-        </button>
+
+        <div className="la-nav-capsule">
+          <button 
+            className="la-nav-link"
+            onClick={() => navigate('/public-dashboard')}
+          >
+            Public Dashboard
+          </button>
+          <button 
+            className="la-nav-link"
+            onClick={() => navigate('/modern-advisor')}
+          >
+            Legal Advisor
+          </button>
+          <button 
+            className="la-nav-link active"
+            onClick={() => navigate('/vault')}
+          >
+            Silent Justice
+          </button>
+        </div>
+
+        <div className="la-nav-right">
+          <div className="la-user-info">
+            <span className="la-user-name">{user?.displayName || 'User'}</span>
+            <div className="la-avatar">
+              <User size={18} />
+            </div>
+          </div>
+          <button className="la-logout-btn" onClick={handleLogout} title="Sign Out">
+            <LogOut size={18} />
+            <span>Logout</span>
+          </button>
+        </div>
       </nav>
 
       <main className="sj-content">
