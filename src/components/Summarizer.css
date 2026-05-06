@@ -842,6 +842,78 @@
 .sr-label-evidence-document { color: #00c853; border-color: #00c853; background: rgba(0,200,83,0.05); }
 .sr-label-court-order { color: #2979ff; border-color: #2979ff; background: rgba(41,121,255,0.05); }
 .sr-label-petition { color: #d500f9; border-color: #d500f9; background: rgba(213,0,249,0.05); }
+
+/* ─── GEMINI DEEP ANALYSIS TOGGLE ─── */
+.sr-deep-toggle-wrap {
+  margin-bottom: 8px;
+  background: #080808;
+  border: 1px solid #1a1a1a;
+  padding: 12px 14px;
+}
+.sr-deep-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.sr-deep-switch {
+  width: 32px;
+  height: 16px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  position: relative;
+  transition: all 0.3s;
+}
+.sr-deep-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background: #444;
+  transition: all 0.3s;
+}
+.sr-deep-active .sr-deep-switch {
+  border-color: #e02020;
+  background: rgba(224, 32, 32, 0.1);
+}
+.sr-deep-active .sr-deep-switch::after {
+  left: 18px;
+  background: #e02020;
+  box-shadow: 0 0 8px #e02020;
+}
+.sr-deep-lbl {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #666;
+  letter-spacing: 0.08em;
+  transition: color 0.3s;
+}
+.sr-deep-active .sr-deep-lbl {
+  color: #fff;
+}
+.sr-deep-hint {
+  font-size: 0.52rem;
+  color: #444;
+  margin-top: 6px;
+  margin-left: 44px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+/* ─── GEMINI BADGE ─── */
+.sr-gemini-badge {
+  font-size: 0.52rem;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(90deg, #e02020, #ff5555);
+  padding: 3px 8px;
+  letter-spacing: 0.08em;
+  margin-left: 8px;
+  box-shadow: 0 0 10px rgba(224, 32, 32, 0.3);
+}
 .sr-label-legal-notice { color: #00e5ff; border-color: #00e5ff; background: rgba(0,229,255,0.05); }
 .sr-label-miscellaneous { color: #9e9e9e; border-color: #9e9e9e; background: rgba(158,158,158,0.05); }
 

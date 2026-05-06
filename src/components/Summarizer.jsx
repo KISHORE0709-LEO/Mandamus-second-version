@@ -248,6 +248,7 @@ export default function Summarizer({ onTabChange }) {
   const [activeTab, setActiveTab] = useState('summary'); // 'summary' | 'evidence' | 'adr' | 'inventory'
   const [isTranslating, setIsTranslating] = useState(false);
   const [targetLang, setTargetLang] = useState('English');
+  const [deepAnalysis, setDeepAnalysis] = useState(false);
   
   // Use targetLang for UI labels so it flips IMMEDIATELY when user selects from dropdown
   const L = LOCALIZATION[targetLang] || LOCALIZATION.English;
@@ -318,7 +319,7 @@ export default function Summarizer({ onTabChange }) {
     });
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/summarise`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/summarise?deep_analysis=${deepAnalysis}`, {
         method: 'POST',
         body: formData,
       });
@@ -547,6 +548,15 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                 {(selectedFiles.reduce((acc, f) => acc + f.size, 0) / 1024 / 1024).toFixed(2)} MB
               </span>
             </div>
+            
+            <div className="sr-deep-toggle-wrap">
+              <div className={`sr-deep-toggle ${deepAnalysis ? 'sr-deep-active' : ''}`} onClick={() => setDeepAnalysis(!deepAnalysis)}>
+                <div className="sr-deep-switch" />
+                <span className="sr-deep-lbl">DEEP_ANALYSIS (GEMINI_1.5_PRO)</span>
+              </div>
+              <p className="sr-deep-hint">Use for complex cases (&gt;50 pages) or forensic contradiction detection.</p>
+            </div>
+
             <button 
               className="sr-scan-btn" 
               onClick={startProcessing}
@@ -704,6 +714,9 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
                 <div className="sr-header-meta">
                   <span className="sr-tag-red">{summaryData.caseType || 'CRIMINAL_PETITION'}</span>
                   <span className="sr-case-id-txt">CASE_ID: {summaryData.caseId || 'ND-2024-991A'}</span>
+                  {summaryData.extractionMethod === 'gemini-1.5-pro' && (
+                    <span className="sr-gemini-badge">✦ GEMINI_1.5_PRO_POWERED</span>
+                  )}
                 </div>
                 {editMode ? (
                   <input
