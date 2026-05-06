@@ -54,9 +54,11 @@ const MandamusGuide = ({ activeFeature }) => {
   const location = useLocation();
 
   useEffect(() => {
+    const path = location.pathname;
+    if (path === '/login') return;
+
     // Determine context based on route + activeFeature
     let context = 'landing';
-    const path = location.pathname;
 
     if (path === '/login') context = 'login';
     else if (path === '/about') context = 'about';
@@ -70,6 +72,8 @@ const MandamusGuide = ({ activeFeature }) => {
       return () => clearTimeout(timer);
     }
   }, [location.pathname, activeFeature]);
+
+  if (location.pathname === '/login') return null;
 
   return (
     <div className="mandamus-guide-container">
