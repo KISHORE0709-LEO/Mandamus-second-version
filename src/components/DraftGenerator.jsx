@@ -5,6 +5,7 @@ import { useHistory } from '../context/HistoryContext';
 import { computeDiff } from '../utils/diff';
 import './DraftGenerator.css';
 import LegalChat from './LegalChat';
+import { usePermissions } from '../hooks/usePermissions';
 
 
 const reviewItems = [
@@ -39,6 +40,7 @@ const DraftProcessingOverlay = () => (
 export default function DraftGenerator({ onTabChange }) {
   const { state, updateState } = useMandamus();
   const { history, currentIndex, saveVersion, undo, redo, restoreVersion, canUndo, canRedo } = useHistory();
+  const { canEditDraft, canGenerateDraft, role } = usePermissions();
 
   const [checked, setChecked] = useState(new Set());
   const [isEditingDoc, setIsEditingDoc] = useState(false);
@@ -410,15 +412,22 @@ export default function DraftGenerator({ onTabChange }) {
               <button 
                 className="dg-export-btn"
                 onClick={() => handleGenerateDraft()}
-                style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
-                disabled={loading || (!query && selectedCases.length === 0)}
+                style={{ display: 'flex', alignItems: 'center', gap: '5px', opacity: !canGenerateDraft ? 0.5 : 1, cursor: !canGenerateDraft ? 'not-allowed' : 'pointer' }}
+                disabled={loading || (!query && selectedCases.length === 0) || !canGenerateDraft}
+                title={!canGenerateDraft ? "Presiding Judge clearance required" : ""}
               >
                 {loading ? <Loader2 size={12} className="dg-spin" /> : <RotateCw size={12} />}
-                {loading ? 'GENERATING...' : 'REFRESH_DRAFT'}
+                {loading ? 'GENERATING...' : 'REFRESH_DRAFT'} {!canGenerateDraft && '🔒'}
               </button>
               <button className="dg-export-btn" onClick={handleJsonExport}>JSON_EXPORT</button>
-              <button className={`dg-export-btn ${!isEditingDoc ? 'dg-export-active' : ''}`} onClick={() => setIsEditingDoc(!isEditingDoc)}>
-                {isEditingDoc ? 'PREVIEW_RENDER' : 'EDIT_DRAFT'}
+              <button 
+                className={`dg-export-btn ${!isEditingDoc ? 'dg-export-active' : ''}`} 
+                onClick={() => canEditDraft && setIsEditingDoc(!isEditingDoc)}
+                disabled={!canEditDraft}
+                title={!canEditDraft ? "Read-only access. Only judges can edit." : ""}
+                style={{ opacity: !canEditDraft ? 0.5 : 1, cursor: !canEditDraft ? 'not-allowed' : 'pointer' }}
+              >
+                {isEditingDoc ? 'PREVIEW_RENDER' : 'EDIT_DRAFT'} {!canEditDraft && '🔒'}
               </button>
             </div>
           </div>
@@ -441,6 +450,7 @@ export default function DraftGenerator({ onTabChange }) {
 
               <div className="dg-forensic-overlay"></div>
               <div className="dg-doc-watermark">MANDAMUS_INTELLIGENCE_SECURE_ENCLAVE</div>
+              {role === 'lawyer' && <div className="dg-doc-watermark" style={{ top: '40%', fontSize: '4rem', opacity: 0.05, transform: 'rotate(-45deg)' }}>CONFIDENTIAL - READ ONLY</div>}
 
               <div className="dg-doc-meta">
                 <span className="dg-meta-tag">JURISDICTION: {fullSummary?.jurisdiction?.toUpperCase() || 'NOT SPECIFIED'}</span>
