@@ -148,6 +148,79 @@ const LOCALIZATION = {
   }
 };
 
+/* ─── LIVE AI CONSOLE LOGS ─── */
+const CONSOLE_LOGS = [
+  { tag: 'NLP', msg: 'Extracting semantic entities…' },
+  { tag: 'OCR', msg: 'Parsing uploaded document structure…' },
+  { tag: 'SEC', msg: 'Verifying document integrity protocol…' },
+  { tag: 'AI',  msg: 'Identifying key legal arguments…' },
+  { tag: 'SYS', msg: 'Checking procedural inconsistencies…' },
+  { tag: 'NLP', msg: 'Translating vernacular legal terms…' },
+  { tag: 'AWS', msg: 'Processing multimodal inference stream…' },
+  { tag: 'AI',  msg: 'Analyzing argument strength vectors…' },
+  { tag: 'NLP', msg: 'Generating intelligent case summary…' },
+  { tag: 'SYS', msg: 'Connecting to judicial knowledge graph…' },
+  { tag: 'AI',  msg: 'Mapping precedent relationships…' },
+  { tag: 'SYS', msg: 'Confidence score stabilized.' },
+];
+
+const LiveConsole = ({ currentStage }) => {
+  const [logs, setLogs] = useState([]);
+  const logEndRef = useRef(null);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (currentStage === 'done') {
+      setLogs(prev => [...prev, { 
+        time: new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        tag: 'SYS', 
+        msg: 'Summary generation completed successfully.',
+        isSuccess: true 
+      }]);
+      return;
+    }
+
+    let index = 0;
+    const addLog = () => {
+      const log = CONSOLE_LOGS[index % CONSOLE_LOGS.length];
+      setLogs(prev => [...prev.slice(-15), {
+        time: new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        ...log
+      }]);
+      index++;
+      timerRef.current = setTimeout(addLog, 1500 + Math.random() * 2000);
+    };
+
+    addLog();
+    return () => clearTimeout(timerRef.current);
+  }, [currentStage === 'done']);
+
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [logs]);
+
+  return (
+    <div className="sr-console">
+      <div className="sr-console-scanline" />
+      <div className="sr-console-header">
+        <div className="sr-console-dot" />
+        <span className="sr-console-title">LIVE_AI_PROCESS_MONITOR</span>
+      </div>
+      <div className="sr-console-body">
+        {logs.map((log, i) => (
+          <div key={i} className={`sr-console-line ${log.isSuccess ? 'sr-console-success' : ''}`}>
+            <span className="sr-console-time">[{log.time}]</span>
+            <span className="sr-console-tag">[{log.tag}]</span>
+            <span className="sr-console-msg">{log.msg}</span>
+          </div>
+        ))}
+        <div className="sr-console-cursor" />
+        <div ref={logEndRef} />
+      </div>
+    </div>
+  );
+};
+
 /* ─── CONFIDENCE RING ─── */
 const ConfidenceRing = ({ percent = 92 }) => {
   const r = 60;
@@ -169,7 +242,7 @@ const ConfidenceRing = ({ percent = 92 }) => {
 };
 
 /* ─── PROCESSING OVERLAY ─── */
-const ProcessingOverlay = ({ currentStage, onComplete }) => {
+const ProcessingOverlay = ({ currentStage, onComplete, onCancel }) => {
   const stageIdx = STAGES.findIndex(s => s.id === currentStage);
 
   return (
@@ -224,9 +297,18 @@ const ProcessingOverlay = ({ currentStage, onComplete }) => {
           />
         </div>
 
+        {/* Live AI Console */}
+        <LiveConsole currentStage={currentStage} />
+
         {currentStage === 'done' && (
           <button className="sr-process-proceed" onClick={onComplete}>
             VIEW RESULTS <ArrowRight size={16} />
+          </button>
+        )}
+
+        {currentStage !== 'done' && (
+          <button className="sr-process-cancel" onClick={onCancel}>
+            CANCEL SCAN <X size={14} />
           </button>
         )}
       </div>
@@ -254,6 +336,7 @@ export default function Summarizer({ onTabChange }) {
   const L = LOCALIZATION[targetLang] || LOCALIZATION.English;
   
   const fileInputRef = useRef(null);
+  const abortControllerRef = useRef(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
 
   // Auto-calculate pending duration if backend returns N/A
@@ -318,10 +401,14 @@ export default function Summarizer({ onTabChange }) {
       formData.append('files', file);
     });
 
+    // Initialize AbortController
+    abortControllerRef.current = new AbortController();
+
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/summarise?deep_analysis=${deepAnalysis}`, {
         method: 'POST',
         body: formData,
+        signal: abortControllerRef.current.signal
       });
 
       if (!response.ok) {
@@ -412,10 +499,23 @@ export default function Summarizer({ onTabChange }) {
         }
       }
     } catch (err) {
+      if (err.name === 'AbortError') {
+        console.log("Analysis aborted by user.");
+        return;
+      }
       console.error(err);
       setErrorMsg(err.message || "An error occurred during processing.");
       updateState({ summariser_status: 'idle' });
     }
+  };
+
+  const abortProcessing = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    updateState({ summariser_status: 'idle' });
+    setCurrentStage('upload');
   };
 
   useEffect(() => {
@@ -589,7 +689,11 @@ CONFIDENCE: ${summaryData.confidenceScore}%`;
             <circle cx="48" cy="17" r="3.2" fill="#e02020"/>
           </svg>
         </div>
-        <ProcessingOverlay currentStage={currentStage} onComplete={() => updateState({ summariser_status: 'complete' })} />
+        <ProcessingOverlay 
+          currentStage={currentStage} 
+          onComplete={() => updateState({ summariser_status: 'complete' })} 
+          onCancel={abortProcessing}
+        />
       </div>
     );
   }

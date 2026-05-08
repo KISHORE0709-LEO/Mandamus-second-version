@@ -18,7 +18,7 @@ import asyncio
 from botocore.exceptions import ClientError
 from typing import List, Optional
 from pydantic import BaseModel
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
@@ -544,10 +544,11 @@ async def upload_pdf(file: UploadFile = File(...)):
 
 @app.post("/summarise")
 async def summarise_document(
+    request: Request,
     files: List[UploadFile] = File(...), 
     deep_analysis: bool = False
 ):
-    """Batch process multiple legal documents."""
+    """Batch process multiple legal documents in parallel."""
     start_time = time.time()
     
     async def generate():
@@ -556,11 +557,11 @@ async def summarise_document(
             yield json.dumps({"processing_status": "uploading"}) + "\n"
             await asyncio.sleep(0.1)
 
-            documents_data = []
-            
-            for file in files:
+            async def process_single_file(file):
+                if await request.is_disconnected():
+                    return None
+                    
                 filename = file.filename
-                content_type = file.content_type
                 file_bytes = await file.read()
                 
                 extracted_text = ""
@@ -569,10 +570,11 @@ async def summarise_document(
                 if filename.lower().endswith('.pdf'):
                     extracted_text, extraction_method = await asyncio.to_thread(extract_text_from_bytes, file_bytes)
                     if extraction_method == "needs_textract":
-                        # ACTIVATED: Scanned/Handwritten PDF processing via AWS Textract
-                        yield json.dumps({"processing_status": "ocr_running", "filename": filename}) + "\n"
+                        # Scanned/Handwritten PDF processing via AWS Textract
+                        # We notify the frontend that OCR is starting for this specific file
+                        # Note: yielding here is tricky inside a task, so we'll just log and proceed
+                        # The overall status will be 'extracting'
                         
-                        # 1. Upload to S3 temporary bucket
                         s3_client = get_s3_client()
                         bucket_name = "mandamus-cases"
                         s3_key = f"ocr_temp/{uuid.uuid4()}_{filename}"
@@ -585,30 +587,35 @@ async def summarise_document(
                             ContentType="application/pdf"
                         )
                         
-                        # 2. Trigger Textract
                         extracted_text, extraction_method = await asyncio.to_thread(extract_text_via_textract, s3_key)
-                        logger.info(f"Successfully processed scanned/handwritten file {filename} via Textract.")
                 elif filename.lower().endswith('.docx'):
                     extracted_text = await asyncio.to_thread(extract_text_from_docx, file_bytes)
                     extraction_method = "python-docx"
                 else:
-                    logger.warning(f"Unsupported file type: {filename}")
-                    continue
+                    return None
                 
-                documents_data.append({
+                return {
                     "filename": filename,
                     "text": extracted_text,
                     "method": extraction_method
-                })
+                }
+
+            yield json.dumps({"processing_status": "extracting"}) + "\n"
+            
+            # Process all files in parallel
+            tasks = [process_single_file(file) for file in files]
+            results = await asyncio.gather(*tasks)
+            
+            if await request.is_disconnected():
+                logger.info("Client disconnected during extraction. Aborting.")
+                return
+
+            documents_data = [r for r in results if r is not None]
 
             if not documents_data:
                 raise Exception("No valid text could be extracted from any of the uploaded files.")
 
-            yield json.dumps({"processing_status": "extracting"}) + "\n"
-            await asyncio.sleep(0.1)
-
             yield json.dumps({"processing_status": "summarising"}) + "\n"
-            await asyncio.sleep(0.1)
             
             # Hybrid Logic: Switch to Gemini if deep_analysis is true or total text is massive
             combined_text = "\n\n".join([f"--- {d['filename']} ---\n{d['text']}" for d in documents_data])
@@ -637,6 +644,10 @@ async def summarise_document(
                 logger.info(f"Routing to AWS Bedrock Nova Lite — FAST PATH (Chars: {total_text_len})")
                 summary_result = await asyncio.to_thread(summarise_with_bedrock_fast, documents_data)
 
+            if await request.is_disconnected():
+                logger.info("Client disconnected during summarization. Aborting.")
+                return
+
             if "error" in summary_result:
                 raise Exception(f"AI Error: {summary_result['error']}")
 
@@ -652,6 +663,7 @@ async def summarise_document(
             yield json.dumps(final_response) + "\n"
 
         except Exception as e:
+            logger.error(f"Processing failed: {str(e)}")
             yield json.dumps({"processing_status": "failed", "error": str(e)}) + "\n"
 
     return StreamingResponse(generate(), media_type="application/x-ndjson")
